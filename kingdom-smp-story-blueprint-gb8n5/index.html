@@ -1,0 +1,601 @@
+<!DOCTYPE html><html lang="en" data-theme="lamp"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kingdom SMP — Story Blueprint · Story Loom</title><meta property="og:title" content="Kingdom SMP — Story Blueprint"><meta property="og:description" content="Draft timeline: Year Zero cold open, then Year Three. Ten protagonists meet on their way to the greatest Overworld kingdom and enter its academy. Original vani…"><style>
+/* Story Loom: an offline, cozy story-timeline workshop. Lamplight (night) and Morning (day) themes. */
+:root{--serif:"Iowan Old Style","Palatino Linotype",Palatino,"URW Palladio L","P052","Book Antiqua",Georgia,serif;--sans:"Nunito","Quicksand",ui-rounded,"Cantarell","Ubuntu","Segoe UI",system-ui,sans-serif;--r:14px}
+[data-theme=lamp]{color-scheme:dark;--bg:#1f1814;--bg2:#271f19;--panel:#2c231c;--card:#342a22;--ink:#f3e7d3;--mute:#b8a48c;--line:#4a3b30;--acc:#f2a65a;--acc2:#e08a7a;--dot:rgba(243,231,211,.07);--shadow:0 10px 30px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.25);--axis:#e9c9a0}
+[data-theme=morning]{color-scheme:light;--bg:#f4ecdd;--bg2:#efe4d0;--panel:#fbf6ec;--card:#fffaf1;--ink:#3a2e25;--mute:#86725f;--line:#e0d1ba;--acc:#d9822b;--acc2:#c96a59;--dot:rgba(58,46,37,.09);--shadow:0 10px 28px rgba(120,90,50,.16),0 2px 6px rgba(120,90,50,.1);--axis:#8a6a4a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.06;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.15}
+button,.btn{font:600 14px var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px;min-height:36px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:transform .12s,background .12s,box-shadow .12s;text-decoration:none}
+button:hover,.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#2a1a0c}
+button.on{background:var(--acc);color:#2a1a0c;border-color:var(--acc)}
+button.icon{padding:0;width:36px;justify-content:center}
+button.danger{color:var(--acc2)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select,textarea{font:15px var(--sans);color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+textarea{min-height:70px;resize:vertical;line-height:1.45}
+label.f{display:block;font-size:12px;font-weight:700;color:var(--mute);margin:12px 0 4px;letter-spacing:.02em}
+.hide{display:none!important}
+/* layout */
+#app{display:grid;grid-template-rows:auto 1fr;height:100%}
+header{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:nowrap;z-index:5}
+header .title{font-family:var(--serif);font-size:22px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:26vw;cursor:pointer}
+header .sp{flex:1}
+.grp{display:flex;gap:4px;align-items:center}
+#search{width:200px}
+#srch{position:relative}
+#results{position:absolute;top:42px;left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);max-height:50vh;overflow:auto;z-index:30}
+#results div{padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--line)}#results div:hover{background:var(--card)}
+#results small{color:var(--mute);display:block}
+main{position:relative;display:grid;grid-template-columns:1fr auto;min-height:0}
+#stage{position:relative;overflow:hidden;touch-action:none;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.4px,transparent 1.6px);cursor:grab;user-select:none}
+#stage.panning{cursor:grabbing}
+#stage.linking{cursor:crosshair}
+#world{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#ruler{z-index:3;position:absolute;left:0;right:0;top:0;height:34px;width:100%;background:color-mix(in srgb,var(--panel) 88%,transparent);border-bottom:1px solid var(--line);backdrop-filter:blur(4px)}
+#ruler text{font:600 11px var(--sans);fill:var(--mute)}
+#lanes{z-index:3;position:absolute;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--panel) 94%,transparent);border-top:1px solid var(--line);backdrop-filter:blur(6px)}
+#lanes .lh{display:flex;align-items:center;gap:8px;padding:4px 10px;font-size:12px;color:var(--mute);font-weight:700}
+#lanesvg{display:block;width:100%}
+#lanesvg text{font:700 12px var(--sans)}
+.axis{stroke:var(--axis);stroke-width:4;stroke-linecap:round;opacity:.85}
+.tick{stroke:var(--axis);stroke-width:1.5;opacity:.5}
+.stem{stroke:var(--mute);stroke-width:1;stroke-dasharray:2 4;opacity:.55}
+.ev{cursor:pointer}
+.ev .dot{stroke:var(--bg);stroke-width:3;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+.ev.sel .ring{stroke:var(--ink);stroke-width:2;fill:none;stroke-dasharray:4 4}
+.ev .lbl{font-family:var(--serif);fill:var(--ink);font-weight:600;text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.ev .tm{font-family:var(--sans);fill:var(--mute);font-weight:700;text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.ev.dim{opacity:.22}
+.glow{opacity:.35;animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.12}}
+.handle{fill:var(--acc);stroke:var(--bg);stroke-width:2;cursor:crosshair}
+.lk{fill:none;stroke-width:2.2;opacity:.9}
+.lk.sel{stroke-width:4}
+.lkhit{fill:none;stroke:transparent;stroke-width:14;cursor:pointer}
+.lklbl{font:700 11px var(--sans);paint-order:stroke;stroke:var(--bg);stroke-width:4px;text-anchor:middle}
+.note{background:#f6e3a8;color:#3a2e25;border-radius:6px 6px 14px 6px;padding:.7em .8em;box-shadow:var(--shadow);font-family:var(--serif);line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;cursor:move;transform:rotate(-1deg)}
+.note.sel{outline:2px dashed var(--ink);outline-offset:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.6em .7em;box-shadow:var(--shadow);font-size:12px;line-height:1.35;color:var(--ink);pointer-events:none}
+.card img{width:100%;border-radius:8px;max-height:110px;object-fit:cover;display:block;margin-bottom:6px}
+/* floating controls */
+#zoom{position:absolute;right:14px;top:48px;display:flex;flex-direction:column;gap:6px;z-index:4}
+#mini{position:absolute;right:14px;width:200px;height:120px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);cursor:pointer;z-index:4}
+#hint{position:absolute;left:14px;top:46px;font-size:13px;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;z-index:4;pointer-events:none;opacity:.92}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:999px;padding:8px 16px;z-index:60;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.show{opacity:1}
+/* inspector */
+#insp{width:360px;background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:16px;z-index:6}
+#insp h2{font-size:20px;margin-bottom:6px}
+#insp .ttl{font:600 22px var(--serif);border:0;background:transparent;padding:4px 0;border-bottom:2px dashed var(--line);border-radius:0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px 4px 4px;border:1px solid var(--line);background:var(--bg2);font-size:13px;cursor:pointer;min-height:30px}
+.chip.on{background:color-mix(in srgb,var(--c) 30%,var(--bg2));border-color:var(--c)}
+.av{width:22px;height:22px;border-radius:50%;background:var(--c);display:inline-grid;place-items:center;font-size:11px;font-weight:800;color:#2a1a0c;overflow:hidden;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.sw{display:flex;gap:6px;flex-wrap:wrap}.sw button{width:28px;height:28px;min-height:28px;border-radius:50%;padding:0;background:var(--c);border:2px solid transparent}.sw button.on{border-color:var(--ink)}
+.seg{display:flex;gap:4px}.seg button{flex:1;justify-content:center}
+.blk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0;box-shadow:0 2px 0 var(--line)}
+.blk .bh{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:var(--mute);margin-bottom:6px}
+.blk .bh button{min-height:26px;padding:2px 7px;font-size:12px}
+.blk img{width:100%;border-radius:10px;display:block;margin:6px 0}
+.blk input+input,.blk input+textarea,.blk select+textarea{margin-top:6px}
+.addb{display:flex;flex-wrap:wrap;gap:6px}
+.addb button{font-size:13px;padding:5px 10px}
+.dz{border:2px dashed var(--line);border-radius:12px;padding:10px;text-align:center;color:var(--mute);font-size:13px;margin-top:10px}
+.dz.over{border-color:var(--acc);color:var(--acc)}
+.lst div{padding:8px 0;border-top:1px solid var(--line);font-size:14px;cursor:pointer}
+.muted{color:var(--mute);font-size:13px}
+/* overlays */
+.ov{position:fixed;inset:0;background:rgba(20,12,6,.5);display:none;align-items:flex-start;justify-content:center;padding:5vh 14px;z-index:40;overflow:auto;backdrop-filter:blur(3px)}
+.ov.show{display:flex}
+.dlg{width:min(640px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:22px}
+.dlg h2{font-size:26px;margin-bottom:10px}
+.dlg .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;justify-content:flex-end}
+.castrow{display:grid;grid-template-columns:44px 1fr 44px auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.castrow .av{width:40px;height:40px;font-size:16px;cursor:pointer}
+.castrow input[type=color]{padding:2px;height:36px}
+/* home */
+#home{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:5vh max(5vw,18px)}
+#home .top{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+#home h1{font-size:clamp(38px,6vw,64px);letter-spacing:-.01em}
+#home h1 span{color:var(--acc)}
+#home p.lead{color:var(--mute);max-width:620px;margin:8px 0 0;font-size:17px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px}
+.book{position:relative;background:var(--card);border-radius:8px 16px 16px 8px;padding:20px 18px 18px 30px;min-height:200px;box-shadow:var(--shadow);cursor:pointer;border:1px solid var(--line);transition:transform .18s;display:flex;flex-direction:column;gap:8px}
+.book::before{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;border-radius:8px 0 0 8px;background:var(--c)}
+.book:hover{transform:translateY(-4px) rotate(-.6deg)}
+.book h3{font-size:22px}
+.book .meta{margin-top:auto;font-size:13px;color:var(--mute)}
+.book.new{align-items:center;justify-content:center;border-style:dashed;background:transparent;color:var(--mute);font-weight:700}
+.book.new::before{display:none}
+/* ambience */
+#motes{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+#motes i{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffd27a;box-shadow:0 0 10px 3px rgba(255,190,90,.55);opacity:0;animation:float var(--d) ease-in-out infinite;animation-delay:var(--dl)}
+[data-theme=morning] #motes i{background:#fff1c9;box-shadow:0 0 8px 2px rgba(255,220,150,.7)}
+@keyframes float{0%{opacity:0;transform:translate(0,0)}20%{opacity:.85}50%{transform:translate(var(--mx),var(--my))}80%{opacity:.6}100%{opacity:0;transform:translate(calc(var(--mx)*2),calc(var(--my)*.4))}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:1250px){header{flex-wrap:wrap}}@media(max-width:900px){#insp{position:absolute;right:0;top:0;bottom:0;width:min(360px,92vw);box-shadow:var(--shadow)}#search{width:140px}header .title{max-width:40vw}}
+kbd{font:700 12px var(--sans);background:var(--bg2);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+</style></head><body>
+<div id="app">
+<header>
+  <button class="icon" id="bHome" title="Bookshelf (all stories)">📚</button>
+  <div class="title" id="sTitle" title="Story settings">Story</div>
+  <div class="grp">
+    <button id="bCast" title="Characters and factions">👥 Cast</button>
+    <button id="bMem" title="Remembered lines and callbacks">💭 Memory lane</button>
+    <button id="bSet" title="Story settings, eras, export">⚙️</button><button id="bShare" title="Share a link to this timeline">🔗 Share</button><span id="roBadge" class="hide muted" style="font-weight:700">View only · made with Story Loom</span>
+  </div>
+  <span class="sp"></span>
+  <div class="grp">
+    <button id="tEv" title="Add event (N)">＋ Event</button>
+    <button id="tNote" title="Add sticky note">🗒 Note</button>
+    <button id="tLink" title="Arrow mode: click one event, then another (A)">↗ Arrow</button>
+  </div>
+  <div id="srch"><input id="search" placeholder="Search story…  ( / )" autocomplete="off"><div id="results" class="hide"></div></div>
+  <div class="grp">
+    <button class="icon" id="bUndo" title="Undo (Ctrl+Z)">↶</button>
+    <button class="icon" id="bRedo" title="Redo (Ctrl+Shift+Z)">↷</button>
+    <button class="icon" id="bMotes" title="Fireflies">✨</button>
+    <button class="icon" id="bHearth" title="Hearth sound">🔥</button>
+    <button class="icon" id="bTheme" title="Lamplight or Morning">🌙</button>
+    <button class="icon" id="bHelp" title="Shortcuts (?)">?</button>
+  </div>
+</header>
+<main>
+  <div id="stage">
+    <svg id="world"><defs id="defs"></defs><g id="layer"></g></svg>
+    <div id="motes"></div>
+    <svg id="ruler"></svg>
+    <div id="hint">Double-click to add an event · drag to pan · scroll to zoom</div>
+    <div id="zoom"><button class="icon" id="zIn" title="Zoom in (+)">＋</button><button class="icon" id="zOut" title="Zoom out (−)">－</button><button class="icon" id="zFit" title="Fit everything (F)">⤢</button><button class="icon" id="zLanes" title="Character lanes (L)">≡</button></div>
+    <canvas id="mini" width="400" height="240" title="Map: click to jump"></canvas>
+    <div id="lanes"><div class="lh"><span>Character lanes</span><span class="muted" id="laneHint"></span></div><svg id="lanesvg"></svg></div>
+  </div>
+  <aside id="insp" class="hide"></aside>
+</main>
+</div>
+<section id="home"></section>
+<div class="ov" id="ov"><div class="dlg" id="dlg"></div></div>
+<div id="toast"></div>
+<input type="file" id="filePick" class="hide">
+<script>window.SL_SHARED={"story":{"id":"smxddj7nhgb8n5","title":"Kingdom SMP — Story Blueprint","blurb":"Draft timeline: Year Zero cold open, then Year Three. Ten protagonists meet on their way to the greatest Overworld kingdom and enter its academy. Original vanilla Minecraft cinematic series; names, scene order and proposed encounters are editable.","unit":"Scene beat","color":"#8fb3c9","chars":[{"id":"founder1","name":"Founder — Discoverer","color":"#e9c46a","note":"Year Zero; discovers the unknown mage’s relic. One of the three victorious founders; identity and exact abilities undecided.","kind":"Founder","hideLane":true},{"id":"founder2","name":"Founder — Ally A","color":"#9cb88a","note":"One of the three at the secret round table. Helps establish the protected Overworld civilization.","kind":"Founder","hideLane":true},{"id":"founder3","name":"Founder — Ally B","color":"#8fb3c9","note":"One of the three at the secret round table. Helps preserve the founders’ legacy.","kind":"Founder","hideLane":true},{"id":"p1","name":"MC 01 — Tactician","color":"#8fb3c9","note":"Original friend. Minecraft knowledge, crafting, clever decisions; funny banter with MC 02. Whether this is the later exceptional genius remains open.","kind":"Main character","hideLane":false},{"id":"p2","name":"MC 02 — PvP Friend","color":"#e08a7a","note":"Original friend. Skilled at Minecraft PvP, loyal, playful; knows MC 01 in real life.","kind":"Main character","hideLane":false},{"id":"p3","name":"MC 03 — Reserved Friend","color":"#b48ead","note":"Proposed personality: shy but quietly funny. Skill and origin to decide.","kind":"Main character","hideLane":false},{"id":"p4","name":"MC 04 — Proactive Friend","color":"#9cb88a","note":"Proposed personality: energetic, takes initiative. Skill and origin to decide.","kind":"Main character","hideLane":false},{"id":"p5","name":"MC 05 — Builder Candidate","color":"#c9a27e","note":"Proposed skill: building and design. Exact personality and origin to decide.","kind":"Main character","hideLane":false},{"id":"p6","name":"MC 06 — Alchemy Candidate","color":"#7fb7a8","note":"Proposed skill: vanilla brewing and resource knowledge. Exact personality and origin to decide.","kind":"Main character","hideLane":false},{"id":"p7","name":"MC 07 — Explorer Candidate","color":"#e9c46a","note":"Proposed skill: navigation and exploration. Exact personality and origin to decide.","kind":"Main character","hideLane":false},{"id":"p8","name":"MC 08 — Wildcard","color":"#a3a8d6","note":"Role, personality and special skill intentionally open.","kind":"Main character","hideLane":false},{"id":"p9","name":"MC 09 — Unconventional Fighter A","color":"#d4778f","note":"One of two fierce, mischievous but good-hearted fighters who may later leave the academy. Allocation provisional.","kind":"Main character","hideLane":false},{"id":"p10","name":"MC 10 — Unconventional Fighter B","color":"#f2a65a","note":"The other unconventional fighter; possible later dropout. Allocation provisional.","kind":"Main character","hideLane":false}],"events":[{"id":"arc1_e0","x":0,"y":-90,"title":"The secret round table","size":3,"color":"#b48ead","hl":true,"chars":["founder1","founder2","founder3"],"blocks":[{"type":"text","text":"Three founders sit in a secluded chamber during Year Zero. They speak in guarded terms about an unknown mage and the extraordinary relic he created. Their decision: keep it hidden for the greater good. End before the audience learns its nature or location."},{"type":"place","text":"Secret meeting chamber"}]},{"id":"arc1_e1","x":360,"y":0,"title":"Three years later — server invitation","size":3,"color":"#8fb3c9","hl":true,"chars":["p1","p2"],"blocks":[{"type":"text","text":"Two real-life friends receive access to the SMP from mutual friends. They assume it is an ordinary Minecraft server and have no idea about its history or powerful civilizations. Cut from the serious prologue to casual, comic banter."},{"type":"place","text":"Overworld — login / spawn area"}]},{"id":"arc1_e2","x":600,"y":75,"title":"First spawn, zero equipment","size":2,"color":"#8fb3c9","hl":false,"chars":["p1","p2"],"blocks":[{"type":"text","text":"The duo appears in a new location with empty inventories. They argue playfully about what to do first, establish their contrasting personalities and discover the surrounding landscape."},{"type":"place","text":"Overworld — starter biome (TBD)"}]},{"id":"arc1_e3","x":840,"y":-75,"title":"The first crafting disaster","size":2,"color":"#8fb3c9","hl":false,"chars":["p1","p2"],"blocks":[{"type":"text","text":"They gather wood and craft starter tools. The tactician tries to organize the work; the PvP friend rushes ahead. A small mistake creates a funny setback rather than a serious tragedy."},{"type":"place","text":"Starter area"}]},{"id":"arc1_e4","x":1080,"y":0,"title":"A home for the night","size":2,"color":"#8fb3c9","hl":false,"chars":["p1","p2"],"blocks":[{"type":"text","text":"They build a rough starter shelter before nightfall. The first genuine bonding beat comes from working together despite disagreeing about design and priorities."},{"type":"place","text":"Starter base"}]},{"id":"arc1_e5","x":1320,"y":75,"title":"The unexpected rescue","size":3,"color":"#e08a7a","hl":true,"chars":["p1","p2"],"blocks":[{"type":"text","text":"An ordinary Minecraft encounter interrupts their plans. One friend gets into trouble; the other helps them escape. The pair learns that complementary skills matter more than showing off."},{"type":"place","text":"Near starter base"}]},{"id":"arc1_e6","x":1560,"y":-75,"title":"Rumors of the great kingdom","size":3,"color":"#e9c46a","hl":true,"chars":["p1","p2"],"blocks":[{"type":"text","text":"Through a traveler, noticeboard, or other encounter (choose later), the duo learns of the Overworld’s greatest kingdom and its renowned academy. Training, education and opportunities intrigue them. The public story contains no mention of the relic or the mage."},{"type":"place","text":"Roadside settlement (provisional)"}]},{"id":"arc1_e7","x":1800,"y":0,"title":"Leaving the familiar behind","size":2,"color":"#8fb3c9","hl":false,"chars":["p1","p2"],"blocks":[{"type":"text","text":"They decide to journey toward the kingdom. Pack supplies, say goodbye to the starter base and establish a shared goal: see the kingdom and earn a place in its society."},{"type":"place","text":"Starter base → kingdom road"}]},{"id":"arc1_e8","x":2040,"y":75,"title":"Meeting the first new companions","size":2,"color":"#9cb88a","hl":false,"chars":["p1","p2","p3","p4"],"blocks":[{"type":"text","text":"On the road, the duo meets two other players with different backgrounds. Awkward introductions, humorous misunderstandings and a small cooperative task begin turning strangers into friends. Exact first meeting TBD."},{"type":"place","text":"Travel route — first meeting location TBD"}]},{"id":"arc1_e9","x":2280,"y":-75,"title":"A growing party","size":2,"color":"#9cb88a","hl":false,"chars":["p1","p2","p3","p4","p5","p6"],"blocks":[{"type":"text","text":"Two more players join after a separate encounter. Show each personality through action and conversation rather than a long explanation of their backstory. The group starts pooling resources."},{"type":"place","text":"Travel route — second meeting location TBD"}]},{"id":"arc1_e10","x":2520,"y":0,"title":"Different journeys, one destination","size":2,"color":"#9cb88a","hl":false,"chars":["p1","p2","p3","p4","p5","p6","p7","p8"],"blocks":[{"type":"text","text":"The next two companions enter from other parts of the Overworld. Brief stories about their travels hint at wider cultures, including mountain, aquatic or blossom kingdoms without requiring visits yet."},{"type":"place","text":"Travel route — third meeting location TBD"}]},{"id":"arc1_e11","x":2760,"y":75,"title":"The two unpredictable fighters","size":3,"color":"#d4778f","hl":true,"chars":["p1","p2","p3","p4","p5","p6","p7","p8","p9","p10"],"blocks":[{"type":"text","text":"The final two friends enter with mischievous humor and impressive in-game combat confidence. Their attitude clashes with the more cautious members, but their kindness becomes apparent through their choices. They are not villains."},{"type":"place","text":"Travel route — fourth meeting location TBD"}]},{"id":"arc1_e12","x":3000,"y":-75,"title":"Ten players, one team","size":3,"color":"#9cb88a","hl":true,"chars":["p1","p2","p3","p4","p5","p6","p7","p8","p9","p10"],"blocks":[{"type":"text","text":"A shared obstacle tests the group. Their varied skills help them overcome it and establish trust. Give each player a small moment to contribute; the encounter type and detailed mechanics are not locked yet."},{"type":"place","text":"Final stretch of road"}]},{"id":"arc1_e13","x":3240,"y":0,"title":"The greatest kingdom revealed","size":3,"color":"#e9c46a","hl":true,"chars":["p1","p2","p3","p4","p5","p6","p7","p8","p9","p10"],"blocks":[{"type":"text","text":"First wide reveal of the capital: monumental gates, public schools, training grounds, diverse architecture and a bustling civilization. The ten friends see a world much larger than the starter area."},{"type":"place","text":"Overworld capital — name TBD"}]},{"id":"arc1_e14","x":3480,"y":75,"title":"Discovering the academy","size":2,"color":"#e9c46a","hl":false,"chars":["p1","p2","p3","p4","p5","p6","p7","p8","p9","p10"],"blocks":[{"type":"text","text":"The group learns how the academy prepares people for future roles: warrior, builder, brewer/alchemist and other specialties. The curriculum teaches the founders’ public legacy, not the hidden weapon or mage."},{"type":"place","text":"Capital — academy"}]},{"id":"arc1_e15","x":3720,"y":-75,"title":"A new beginning — academy entry","size":3,"color":"#e9c46a","hl":true,"chars":["p1","p2","p3","p4","p5","p6","p7","p8","p9","p10"],"blocks":[{"type":"text","text":"The ten choose to join or begin the academy admission process. End Arc 1 on their shared excitement, rivalry and the promise of a larger journey. The later split into eight academy members and two independent fighters belongs to Arc 2."},{"type":"place","text":"Academy entrance / grounds"}]}],"links":[{"id":"arc1_l0","from":"arc1_e0","to":"arc1_e1","kind":"foreshadow","label":"Cold open → Year Three; secret history contrasts with ordinary newcomers"},{"id":"arc1_l1","from":"arc1_e1","to":"arc1_e2","kind":"leads","label":""},{"id":"arc1_l2","from":"arc1_e2","to":"arc1_e3","kind":"leads","label":""},{"id":"arc1_l3","from":"arc1_e3","to":"arc1_e4","kind":"leads","label":""},{"id":"arc1_l4","from":"arc1_e4","to":"arc1_e5","kind":"leads","label":""},{"id":"arc1_l5","from":"arc1_e5","to":"arc1_e6","kind":"leads","label":""},{"id":"arc1_l6","from":"arc1_e6","to":"arc1_e7","kind":"leads","label":""},{"id":"arc1_l7","from":"arc1_e7","to":"arc1_e8","kind":"leads","label":""},{"id":"arc1_l8","from":"arc1_e8","to":"arc1_e9","kind":"leads","label":""},{"id":"arc1_l9","from":"arc1_e9","to":"arc1_e10","kind":"leads","label":""},{"id":"arc1_l10","from":"arc1_e10","to":"arc1_e11","kind":"leads","label":""},{"id":"arc1_l11","from":"arc1_e11","to":"arc1_e12","kind":"leads","label":""},{"id":"arc1_l12","from":"arc1_e12","to":"arc1_e13","kind":"leads","label":""},{"id":"arc1_l13","from":"arc1_e13","to":"arc1_e14","kind":"leads","label":""},{"id":"arc1_l14","from":"arc1_e14","to":"arc1_e15","kind":"leads","label":""},{"id":"arc1_legacy","from":"arc1_e0","to":"arc1_e14","kind":"foreshadow","label":"Founders' public legacy conceals the original secret"}],"notes":[],"eras":[{"name":"Prologue — Year Zero","start":-1,"end":1.5,"color":"#b48ead"},{"name":"Arc 1 — Year Three: The road to the academy","start":2,"end":32,"color":"#e9c46a"}],"view":{"x":120,"y":300,"k":1},"created":1796654218877,"updated":1796654218877},"assets":{}};</script><script>
+{
+"use strict";
+const RO=!!window.SL_SHARED;
+const SRC=(()=>{const st=document.querySelector("style");const b=document.body.cloneNode(true);b.querySelectorAll("script").forEach(x=>x.remove());return{css:st?st.textContent:"",body:b.innerHTML,js:document.currentScript?document.currentScript.textContent:""}})();
+/* ---------- constants ---------- */
+const PX=120; // world px per time unit
+const PAL=["#f2a65a","#e08a7a","#9cb88a","#8fb3c9","#b48ead","#e9c46a","#c9a27e","#7fb7a8","#d4778f","#a3a8d6"];
+const LK={leads:["Leads to","#f2a65a",""],callback:["Callback (remembered later)","#e08a7a","7 5"],foreshadow:["Foreshadows","#9cb88a","2 5"],conflict:["Conflict","#d9534f",""],meanwhile:["Meanwhile","#8fb3c9","10 4 2 4"],pointer:["Points to","#c9a27e",""]};
+const BT={text:["✎","Text"],dialogue:["💬","Dialogue"],image:["🖼","Image"],link:["🔗","Link"],file:["📎","File"],place:["📍","Place"],secret:["🔒","Secret"]};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const col=c=>/^#[0-9a-f]{6}$/i.test(c||"")?c:"#c9a27e";
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmtT=t=>{const r=Math.round(t*100)/100;return String(r)};
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2200)}
+const safeUrl=u=>/^(https?:|data:image\/|blob:)/i.test(String(u||""))?String(u):"";
+
+/* ---------- storage (IndexedDB) ---------- */
+const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open("storyloom",1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("stories",{keyPath:"id"});d.createObjectStore("assets",{keyPath:"id"});d.createObjectStore("meta",{keyPath:"k"})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+ const tx=async(st,mode,fn)=>{const d=await open();return new Promise((res,rej)=>{const t=d.transaction(st,mode);const q=fn(t.objectStore(st));t.oncomplete=()=>res(q&&"result"in q?q.result:undefined);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})};
+ return{all:s=>tx(s,"readonly",o=>o.getAll()),get:(s,k)=>tx(s,"readonly",o=>o.get(k)),put:(s,v)=>tx(s,"readwrite",o=>o.put(v)),del:(s,k)=>tx(s,"readwrite",o=>o.delete(k))}})();
+const AU={}; // asset id -> object URL
+async function loadAsset(id){if(!id||AU[id])return AU[id];const a=await idb.get("assets",id).catch(()=>null);if(a&&a.blob)AU[id]=URL.createObjectURL(a.blob);return AU[id]}
+async function saveAsset(file){const id=uid("a");await idb.put("assets",{id,blob:file,type:file.type,name:file.name||"file",size:file.size});AU[id]=URL.createObjectURL(file);return id}
+
+/* ---------- state ---------- */
+let stories=[],cur=null,sel=null,tool="select",linkFrom=null,focusChar=null,showLanes=true;
+let undoS=[],redoS=[];
+const V=()=>cur.view;
+function snap(){if(!cur||RO)return;undoS.push(JSON.stringify(cur));if(undoS.length>80)undoS.shift();redoS=[]}
+function undo(){if(!undoS.length)return toast("Nothing to undo");redoS.push(JSON.stringify(cur));restore(undoS.pop())}
+function redo(){if(!redoS.length)return toast("Nothing to redo");undoS.push(JSON.stringify(cur));restore(redoS.pop())}
+function restore(js){const v=cur.view;cur=JSON.parse(js);cur.view=v;const i=stories.findIndex(s=>s.id===cur.id);if(i>=0)stories[i]=cur;if(sel&&!node(sel.id)&&!link(sel.id))sel=null;save();draw();inspect()}
+let saveT=null;function save(){if(!cur||RO)return;cur.updated=Date.now();clearTimeout(saveT);saveT=setTimeout(async()=>{try{await idb.put("stories",cur)}catch(e){toast("Could not save: "+e.message)}folderSave()},350)}
+const node=id=>cur&&(cur.events.find(e=>e.id===id)||cur.notes.find(n=>n.id===id));
+const link=id=>cur&&cur.links.find(l=>l.id===id);
+const chr=id=>cur&&cur.chars.find(c=>c.id===id);
+
+/* ---------- view math ---------- */
+const stage=$("stage"),layer=$("layer");
+const W2S=(x,y)=>[x*V().k+V().x,y*V().k+V().y];
+const S2W=(sx,sy)=>[(sx-V().x)/V().k,(sy-V().y)/V().k];
+const G=()=>clamp(Math.sqrt(V().k),.55,1.9);
+function laneH(){return showLanes&&cur&&cur.chars.some(c=>!c.hideLane)?$("lanes").offsetHeight:0}
+function zoomAt(f,sx,sy){const v=V();const nk=clamp(v.k*f,.04,10);const [wx,wy]=S2W(sx,sy);v.k=nk;v.x=sx-wx*nk;v.y=sy-wy*nk;queue();saveView()}
+let svT;function saveView(){if(RO)return;clearTimeout(svT);svT=setTimeout(()=>idb.put("stories",cur).catch(()=>{}),800)}
+function centerOn(n,k){const v=V();if(k)v.k=k;const w=stage.clientWidth,h=stage.clientHeight-laneH();v.x=w/2-n.x*v.k;v.y=h/2-n.y*v.k;queue();saveView()}
+function bounds(){const pts=[...cur.events,...cur.notes];if(!pts.length)return null;let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;for(const p of pts){a=Math.min(a,p.x);b=Math.min(b,p.y);c=Math.max(c,p.x);d=Math.max(d,p.y)}b=Math.min(b,0);d=Math.max(d,0);return{x1:a,y1:b,x2:c,y2:d}}
+function fit(){const b=bounds();if(!b){cur.view={x:120,y:(stage.clientHeight-laneH())/2,k:1};queue();return}const w=stage.clientWidth-80,h=stage.clientHeight-laneH()-110;const k=clamp(Math.min(w/Math.max(b.x2-b.x1,1),h/Math.max(b.y2-b.y1,1)),.04,2.2);const v=V();v.k=k;v.x=40+(w-(b.x2-b.x1)*k)/2-b.x1*k;v.y=60+(h-(b.y2-b.y1)*k)/2-b.y1*k;queue();saveView()}
+
+/* ---------- drawing ---------- */
+let rq=false;function queue(){if(!rq){rq=true;requestAnimationFrame(()=>{rq=false;draw()})}}
+function evR(e,g){let r=({1:8,2:13,3:21})[e.size||2]*g;if(g>=1.25&&firstImg(e))r=Math.max(r,24*g);return r}
+function firstImg(e){const b=(e.blocks||[]).find(b=>b.type==="image"&&(b.asset||b.url));return b?(b.asset?AU[b.asset]:safeUrl(b.url)):""}
+function snippet(e){const b=(e.blocks||[]).find(b=>(b.type==="text"&&b.text)||(b.type==="dialogue"&&b.line));if(!b)return"";if(b.type==="dialogue"){const w=chr(b.who);return(w?w.name:(b.whoName||"Someone"))+": “"+b.line+"”"}return b.text}
+function ticks(){const k=V().k;const steps=[.1,.25,.5,1,2,5,10,20,25,50,100,200,500,1000,2000,5000,10000];let st=steps.find(s=>s*PX*k>=86)||10000;const w=stage.clientWidth;const t0=Math.floor(S2W(0,0)[0]/PX/st)*st,t1=S2W(w,0)[0]/PX;const out=[];for(let t=t0;t<=t1+st;t+=st)out.push(+t.toFixed(4));return out}
+function nodeScreen(n){const [sx,sy]=W2S(n.x,n.y);if(n.text!==undefined){return{sx,sy,r:20*G()}}return{sx,sy,r:evR(n,G())}}
+function draw(){
+ if(!cur)return;const w=stage.clientWidth,h=stage.clientHeight,g=G(),k=V().k;let o="",defs="";
+ const lh=laneH();$("mini").style.bottom=(lh+14)+"px";
+ let gs=26*k;while(gs<12)gs*=5;stage.style.backgroundSize=`${gs}px ${gs}px`;stage.style.backgroundPosition=`${V().x}px ${V().y}px`;
+ // eras
+ for(const e of cur.eras||[]){const [x1]=W2S(e.start*PX,0),[x2]=W2S(e.end*PX,0);if(x2<0||x1>w)continue;o+=`<rect x="${x1}" y="0" width="${Math.max(0,x2-x1)}" height="${h}" fill="${col(e.color)}" opacity=".08"/>`}
+ // axis + ticks
+ const ay=V().y;o+=`<line class="axis" x1="-10" x2="${w+10}" y1="${ay}" y2="${ay}"/>`;
+ for(const t of ticks()){const [x]=W2S(t*PX,0);o+=`<line class="tick" x1="${x}" x2="${x}" y1="${ay-7}" y2="${ay+7}"/>`}
+ // focus thread
+ const fc=focusChar&&chr(focusChar);
+ if(fc){const pts=cur.events.filter(e=>(e.chars||[]).includes(fc.id)).sort((a,b)=>a.x-b.x).map(e=>W2S(e.x,e.y));if(pts.length>1){let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=1;i<pts.length;i++){const [a,b]=pts[i-1],[c,dd]=pts[i];const mx=(a+c)/2;d+=` C${mx},${b} ${mx},${dd} ${c},${dd}`}o+=`<path d="${d}" fill="none" stroke="${col(fc.color)}" stroke-width="${5*g}" stroke-linecap="round" opacity=".55"/>`}}
+ // stems
+ for(const e of cur.events){const [sx,sy]=W2S(e.x,e.y);if(sx<-40||sx>w+40)continue;const r=evR(e,g);if(Math.abs(sy-ay)>r+2)o+=`<line class="stem" x1="${sx}" x2="${sx}" y1="${sy+(sy<ay?r:-r)}" y2="${ay}"/>`}
+ // links
+ for(const [kk,[,c]] of Object.entries(LK))defs+=`<marker id="m_${kk}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="${6}" markerHeight="${6}" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`;
+ for(const l of cur.links){const a=node(l.from),b=node(l.to);if(!a||!b)continue;const A=nodeScreen(a),B=nodeScreen(b);const dx=B.sx-A.sx,dy=B.sy-A.sy,dist=Math.hypot(dx,dy)||1;const bend=l.kind==="callback"?.35:.16;let nx=-dy/dist,ny=dx/dist;if(l.kind==="callback"&&ny>0){nx=-nx;ny=-ny}
+  const cx=(A.sx+B.sx)/2+nx*dist*bend,cy=(A.sy+B.sy)/2+ny*dist*bend;
+  const sa=Math.atan2(cy-A.sy,cx-A.sx),ea=Math.atan2(B.sy-cy,B.sx-cx);
+  const x1=A.sx+Math.cos(sa)*(A.r+3),y1=A.sy+Math.sin(sa)*(A.r+3),x2=B.sx-Math.cos(ea)*(B.r+6),y2=B.sy-Math.sin(ea)*(B.r+6);
+  const [nm,c,da]=LK[l.kind]||LK.leads;const d=`M${x1},${y1} Q${cx},${cy} ${x2},${y2}`;const s=sel&&sel.id===l.id;
+  o+=`<path class="lk${s?" sel":""}" d="${d}" stroke="${c}" ${da?`stroke-dasharray="${da}"`:""} marker-end="url(#m_${l.kind in LK?l.kind:"leads"})"/><path class="lkhit" d="${d}" data-link="${esc(l.id)}"/>`;
+  if((l.label||s)&&g>=.7){const mx=.25*x1+.5*cx+.25*x2,my=.25*y1+.5*cy+.25*y2;o+=`<text class="lklbl" x="${mx}" y="${my-4}" fill="${c}" data-link="${esc(l.id)}">${esc(l.label||nm)}</text>`}}
+ // events
+ const evs=[...cur.events].sort((a,b)=>(a.size||2)-(b.size||2));
+ for(const e of evs){const [sx,sy]=W2S(e.x,e.y);const r=evR(e,g);if(sx<-r-260||sx>w+r+40||sy<-r-120||sy>h+r+60)continue;
+  const c=col(e.color),s=sel&&sel.id===e.id,dim=fc&&!(e.chars||[]).includes(fc.id);const img=g>=1.25?firstImg(e):"";
+  o+=`<g class="ev${s?" sel":""}${dim?" dim":""}" data-node="${esc(e.id)}" transform="translate(${sx},${sy})">`;
+  if(e.hl)o+=`<circle class="glow" r="${r+10*g}" fill="${c}"/>`;
+  o+=`<circle class="dot" r="${r}" fill="${c}"/>`;
+  if(img){defs+=`<clipPath id="cp_${esc(e.id)}"><circle r="${r-3}"/></clipPath>`;o+=`<image href="${esc(img)}" x="${-r+3}" y="${-r+3}" width="${2*r-6}" height="${2*r-6}" preserveAspectRatio="xMidYMid slice" clip-path="url(#cp_${esc(e.id)})"/>`}
+  if(e.hl)o+=`<text y="${-r-(g>=1?22:6)*g}" text-anchor="middle" font-size="${14*g}" fill="${c}">★</text>`;
+  if(s)o+=`<circle class="ring" r="${r+6}"/>`;if(s&&!RO)o+=`<g data-handle="1" transform="translate(${r+16},0)"><circle class="handle" r="8"/><text y="4" text-anchor="middle" font-size="12" font-weight="800" fill="#2a1a0c" style="pointer-events:none">+</text></g>`;
+  const cs=(e.chars||[]).map(chr).filter(Boolean);if(cs.length&&g>=.8){const n=cs.length;cs.slice(0,8).forEach((ch,i)=>{const a=Math.PI/2+(i-(Math.min(n,8)-1)/2)*.42;o+=`<circle cx="${Math.cos(a)*(r+5*g)}" cy="${Math.sin(a)*(r+5*g)}" r="${3.4*g}" fill="${col(ch.color)}" stroke="var(--bg)" stroke-width="1.5"/>`})}
+  if(g>=.62||s)o+=`<text class="lbl" y="${r+(cs.length?20:16)*g}" font-size="${13*g}">${esc(trunc(e.title||"Untitled",g>=1.2?44:24))}</text>`;
+  if(g>=1||s)o+=`<text class="tm" y="${-r-7*g}" font-size="${10.5*g}">${esc(timeLbl(e.x))}</text>`;
+  o+="</g>";
+  if(k>=2.4&&!dim){const sn=snippet(e);const im=firstImg(e);if(sn||im){const cw=210;o+=`<foreignObject x="${sx+r+14}" y="${sy-30}" width="${cw}" height="220" style="overflow:visible;pointer-events:none"><div xmlns="http://www.w3.org/1999/xhtml" class="card">${im&&!img?`<img src="${esc(im)}" alt="">`:""}${esc(trunc(sn,170))}</div></foreignObject>`}}
+ }
+ // notes
+ for(const n of cur.notes){const [sx,sy]=W2S(n.x,n.y);if(sx<-300||sx>w+60)continue;const s=sel&&sel.id===n.id;const nw=190*g;
+  o+=`<foreignObject x="${sx-nw/2}" y="${sy-20*g}" width="${nw}" height="${400*g}" style="overflow:visible" data-node="${esc(n.id)}"><div xmlns="http://www.w3.org/1999/xhtml" class="note${s?" sel":""}" style="font-size:${14*g}px;background:${col(n.color||"#f6e3a8")}">${esc(n.text||"Note")}</div></foreignObject>`;
+  if(s)o+=`<g data-handle="1" transform="translate(${sx+nw/2+14},${sy})"><circle class="handle" r="8"/><text y="4" text-anchor="middle" font-size="12" font-weight="800" fill="#2a1a0c" style="pointer-events:none">+</text></g>`}
+ if(tmpLine)o+=`<path d="M${tmpLine[0]},${tmpLine[1]} L${tmpLine[2]},${tmpLine[3]}" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="6 5" fill="none"/>`;
+ $("defs").innerHTML=defs;layer.innerHTML=o;
+ drawRuler();drawLanes();drawMini();
+ $("hint").classList.toggle("hide",cur.events.length>2&&tool==="select");
+ if(tool==="link")$("hint").textContent=linkFrom?"Now click where the arrow should point":"Arrow mode: click the starting event or note";
+ else $("hint").textContent="Double-click to add an event · drag to pan · scroll to zoom";
+}
+const trunc=(s,n)=>{s=String(s||"");return s.length>n?s.slice(0,n-1)+"…":s};
+const timeLbl=x=>`${cur.unit||"Day"} ${fmtT(x/PX)}`;
+function drawRuler(){const w=stage.clientWidth;let o="";for(const e of cur.eras||[]){let [x1]=W2S(e.start*PX,0),[x2]=W2S(e.end*PX,0);if(x2<0||x1>w)continue;const a=Math.max(x1,0),b=Math.min(x2,w);o+=`<rect x="${x1}" y="2" width="${Math.max(0,x2-x1)}" height="12" rx="6" fill="${col(e.color)}" opacity=".55"/>`;if(b-a>50)o+=`<text x="${a+8}" y="11.5" style="fill:var(--ink);font-size:10px">${esc(trunc(e.name,Math.floor((b-a)/7)))}</text>`}
+ for(const t of ticks()){const [x]=W2S(t*PX,0);o+=`<line x1="${x}" x2="${x}" y1="24" y2="34" stroke="var(--mute)" opacity=".6"/><text x="${x+4}" y="30">${esc((cur.unit||"Day")+" "+fmtT(t))}</text>`}
+ if(sel&&node(sel.id)&&sel.kind!=="note"){const [x]=W2S(node(sel.id).x,0);o+=`<line x1="${x}" x2="${x}" y1="0" y2="34" stroke="var(--acc)" stroke-width="2"/>`}
+ $("ruler").innerHTML=o}
+function drawLanes(){const L=$("lanes");const cs=cur.chars.filter(c=>!c.hideLane);if(!showLanes||!cs.length){L.classList.add("hide");return}L.classList.remove("hide");
+ const w=stage.clientWidth,RH=28,h=cs.length*RH+6;const s=$("lanesvg");s.setAttribute("height",h);s.style.height=h+"px";L.style.maxHeight=Math.round(stage.clientHeight*.4)+"px";L.style.overflowY=h+30>stage.clientHeight*.4?"auto":"hidden";
+ let o="";cs.forEach((c,i)=>{const y=i*RH+RH/2+3,cc=col(c.color);const evs=cur.events.filter(e=>(e.chars||[]).includes(c.id)).sort((a,b)=>a.x-b.x);
+  o+=`<line x1="0" x2="${w}" y1="${y}" y2="${y}" stroke="${cc}" opacity=".18" stroke-width="2"/>`;
+  const xs=evs.map(e=>W2S(e.x,0)[0]);if(xs.length>1)o+=`<line x1="${xs[0]}" x2="${xs[xs.length-1]}" y1="${y}" y2="${y}" stroke="${cc}" stroke-width="3" opacity=".75" stroke-linecap="round"/>`;
+  evs.forEach((e,j)=>{const x=xs[j];if(x<-10||x>w+10)return;const s=sel&&sel.id===e.id;o+=`<circle cx="${x}" cy="${y}" r="${s?7:5}" fill="${cc}" stroke="var(--panel)" stroke-width="2" data-lane="${esc(e.id)}" style="cursor:pointer"><title>${esc(e.title||"Untitled")} · ${esc(timeLbl(e.x))}</title></circle>`});
+  o+=`<text x="10" y="${y+4}" fill="${cc}" paint-order="stroke" stroke="var(--panel)" stroke-width="4" data-focus="${esc(c.id)}" style="cursor:pointer">${esc(c.name)}${focusChar===c.id?" ◉":""}</text>`});
+ if(sel&&node(sel.id)&&sel.kind!=="note"){const [x]=W2S(node(sel.id).x,0);o+=`<line x1="${x}" x2="${x}" y1="0" y2="${h}" stroke="var(--acc)" stroke-dasharray="3 4"/>`}
+ s.innerHTML=o;$("laneHint").textContent="Tap a name to follow that character's thread"}
+function drawMini(){const c=$("mini"),x=c.getContext("2d"),W=c.width,H=c.height;x.clearRect(0,0,W,H);const b=bounds();if(!b){c.classList.add("hide");return}c.classList.remove("hide");
+ const vw=stage.clientWidth,vh=stage.clientHeight;const [vx1,vy1]=S2W(0,0),[vx2,vy2]=S2W(vw,vh);const X1=Math.min(b.x1,vx1)-60,Y1=Math.min(b.y1,vy1)-60,X2=Math.max(b.x2,vx2)+60,Y2=Math.max(b.y2,vy2)+60;const sc=Math.min(W/(X2-X1),H/(Y2-Y1));const ox=(W-(X2-X1)*sc)/2,oy=(H-(Y2-Y1)*sc)/2;const m=(px,py)=>[ox+(px-X1)*sc,oy+(py-Y1)*sc];
+ drawMini.map={X1,Y1,sc,ox,oy};const cs=getComputedStyle(document.documentElement);x.strokeStyle=cs.getPropertyValue("--axis");x.globalAlpha=.6;x.lineWidth=2;const [,ay]=m(0,0);x.beginPath();x.moveTo(0,ay);x.lineTo(W,ay);x.stroke();x.globalAlpha=1;
+ for(const e of cur.events){const [px,py]=m(e.x,e.y);x.fillStyle=col(e.color);x.beginPath();x.arc(px,py,e.size===3?4:2.6,0,7);x.fill()}
+ for(const n of cur.notes){const [px,py]=m(n.x,n.y);x.fillStyle="#f6e3a8";x.fillRect(px-3,py-2,6,4)}
+ const [a,bb]=m(vx1,vy1),[cc,d]=m(vx2,vy2);x.strokeStyle=cs.getPropertyValue("--acc");x.lineWidth=2;x.strokeRect(a,bb,cc-a,d-bb)}
+$("mini").addEventListener("pointerdown",ev=>{ev.stopPropagation();const r=$("mini").getBoundingClientRect(),mm=drawMini.map;if(!mm)return;const px=(ev.clientX-r.left)*($("mini").width/r.width),py=(ev.clientY-r.top)*($("mini").height/r.height);centerOn({x:(px-mm.ox)/mm.sc+mm.X1,y:(py-mm.oy)/mm.sc+mm.Y1})});
+
+/* ---------- interaction ---------- */
+let drag=null,tmpLine=null;const ptrs=new Map();let pinch=null;
+function hit(t){if(!t||!t.closest)return{};const h=t.closest("[data-handle]");if(h)return{handle:true};const n=t.closest("[data-node]");if(n)return{node:n.getAttribute("data-node")};const l=t.closest("[data-link]");if(l)return{link:l.getAttribute("data-link")};const la=t.closest("[data-lane]");if(la)return{lane:la.getAttribute("data-lane")};const f=t.closest("[data-focus]");if(f)return{focus:f.getAttribute("data-focus")};return{}}
+function local(ev){const r=stage.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]}
+stage.addEventListener("pointerdown",ev=>{if(ev.button>0&&ev.pointerType==="mouse"&&ev.button!==1)return;if(ev.target.closest("#zoom,#mini"))return;ptrs.set(ev.pointerId,local(ev));
+ if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),k:V().k};drag=null;return}
+ const [sx,sy]=local(ev);const h=hit(ev.target);
+ if(h.lane){select(h.lane,"ev");centerOn(node(h.lane));return}
+ if(h.focus){focusChar=focusChar===h.focus?null:h.focus;queue();return}
+ if(RO&&h.node){select(h.node);return}if(RO&&h.handle)return;
+ if(h.handle&&sel){drag={mode:"link",from:sel.id};stage.setPointerCapture(ev.pointerId);stage.classList.add("linking");return}
+ if(h.node){const n=node(h.node);if(tool==="link"){if(!linkFrom){linkFrom=n.id;select(n.id,kindOf(n));toast("Now click where it points")}else if(linkFrom!==n.id){addLink(linkFrom,n.id);linkFrom=null;setTool("select")}return}
+  select(n.id,kindOf(n));const [wx,wy]=S2W(sx,sy);drag={mode:"move",id:n.id,dx:n.x-wx,dy:n.y-wy,sx,sy,moved:false};stage.setPointerCapture(ev.pointerId);return}
+ if(h.link){select(h.link,"link");return}
+ drag={mode:"pan",sx,sy,vx:V().x,vy:V().y,moved:false};stage.setPointerCapture(ev.pointerId)});
+stage.addEventListener("pointermove",ev=>{if(!ptrs.has(ev.pointerId))return;ptrs.set(ev.pointerId,local(ev));
+ if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);const f=(pinch.k*d/pinch.d)/V().k;zoomAt(f,(a[0]+b[0])/2,(a[1]+b[1])/2);return}
+ if(!drag)return;const [sx,sy]=local(ev);
+ if(drag.mode==="pan"){if(Math.abs(sx-drag.sx)+Math.abs(sy-drag.sy)>3){drag.moved=true;stage.classList.add("panning")}V().x=drag.vx+sx-drag.sx;V().y=drag.vy+sy-drag.sy;queue()}
+ else if(drag.mode==="move"){if(!drag.moved&&Math.abs(sx-drag.sx)+Math.abs(sy-drag.sy)>3){drag.moved=true;snap()}if(drag.moved){const n=node(drag.id);const [wx,wy]=S2W(sx,sy);n.x=wx+drag.dx;n.y=wy+drag.dy;if(ev.shiftKey&&n.text===undefined)n.y=0;queue();syncTime()}}
+ else if(drag.mode==="link"){const a=nodeScreen(node(drag.from));tmpLine=[a.sx,a.sy,sx,sy];queue()}});
+function endPtr(ev){ptrs.delete(ev.pointerId);if(ptrs.size<2)pinch=null;if(!drag)return;const d=drag;drag=null;stage.classList.remove("panning","linking");
+ if(d.mode==="pan"){if(!d.moved){if(tool==="link"&&linkFrom){linkFrom=null;setTool("select")}select(null)}else saveView()}
+ else if(d.mode==="move"){if(d.moved)save()}
+ else if(d.mode==="link"){tmpLine=null;const t=document.elementFromPoint(ev.clientX,ev.clientY);const h=hit(t);if(h.node&&h.node!==d.from)addLink(d.from,h.node);else if(!h.node){const [sx,sy]=local(ev);const [wx,wy]=S2W(sx,sy);snap();const e=mkEvent(wx,wy);cur.events.push(e);cur.links.push({id:uid("l"),from:d.from,to:e.id,kind:"leads",label:""});save();select(e.id,"ev");setTimeout(()=>{const t=$("insp").querySelector(".ttl");t&&(t.focus(),t.select())},30)}queue()}}
+stage.addEventListener("pointerup",endPtr);stage.addEventListener("pointercancel",endPtr);
+stage.addEventListener("wheel",ev=>{ev.preventDefault();if(!cur)return;const [sx,sy]=local(ev);
+ if(ev.ctrlKey)zoomAt(Math.exp(-ev.deltaY*.01),sx,sy);
+ else if(ev.shiftKey){V().x-=ev.deltaY||ev.deltaX;queue();saveView()}
+ else if(Math.abs(ev.deltaX)>Math.abs(ev.deltaY)){V().x-=ev.deltaX;queue();saveView()}
+ else zoomAt(Math.exp(-ev.deltaY*.0016),sx,sy)},{passive:false});
+stage.addEventListener("dblclick",ev=>{if(!cur||RO)return;const h=hit(ev.target);if(h.node){const t=$("insp").querySelector(".ttl,textarea");t&&t.focus();return}if(h.link||ev.target.closest("#zoom,#mini,#lanes,#ruler"))return;const [sx,sy]=local(ev);const [wx,wy]=S2W(sx,sy);snap();const e=mkEvent(wx,Math.abs(wy*V().k)<14?0:wy);cur.events.push(e);save();select(e.id,"ev");setTimeout(()=>{const t=$("insp").querySelector(".ttl");t&&(t.focus(),t.select())},30)});
+const kindOf=n=>n.text!==undefined?"note":"ev";
+function mkEvent(x,y){return{id:uid("e"),x,y,title:"New event",size:2,color:PAL[cur.events.length%PAL.length],hl:false,chars:[],blocks:[]}}
+function addLink(a,b){snap();cur.links.push({id:uid("l"),from:a,to:b,kind:"leads",label:""});save();const l=cur.links[cur.links.length-1];select(l.id,"link");toast("Arrow added. Pick its kind on the right.")}
+function select(id,kind){sel=id?{id,kind:kind||(link(id)?"link":kindOf(node(id)))}:null;inspect();queue();if(sel&&sel.kind!=="link")requestAnimationFrame(()=>{const n=node(sel.id);if(!n)return;const [sx,sy]=W2S(n.x,n.y),w=stage.clientWidth,h=stage.clientHeight-laneH();let dx=0,dy=0;if(sx>w-90)dx=w-90-sx-80;else if(sx<60)dx=60-sx+40;if(sy>h-40)dy=h-40-sy-40;else if(sy<70)dy=70-sy+30;if(dx||dy){V().x+=dx;V().y+=dy;queue()}})}
+function setTool(t){tool=t;linkFrom=null;$("tLink").classList.toggle("on",t==="link");queue()}
+function syncTime(){const i=$("insp").querySelector("[data-f=time]");if(i&&sel&&document.activeElement!==i){const n=node(sel.id);if(n)i.value=fmtT(n.x/PX)}}
+
+/* drop files on canvas */
+stage.addEventListener("dragover",ev=>{ev.preventDefault()});
+stage.addEventListener("drop",async ev=>{ev.preventDefault();if(!cur||RO)return;const files=[...ev.dataTransfer.files];const url=ev.dataTransfer.getData("text/uri-list")||ev.dataTransfer.getData("text/plain");const [sx,sy]=local(ev);const h=hit(document.elementFromPoint(ev.clientX,ev.clientY));
+ let e=h.node&&node(h.node);snap();if(!e||e.text!==undefined){const [wx,wy]=S2W(sx,sy);e=mkEvent(wx,wy);e.title=files[0]?files[0].name.replace(/\.[^.]+$/,""):"Linked moment";cur.events.push(e)}
+ for(const f of files){const a=await saveAsset(f);e.blocks.push(f.type.startsWith("image/")?{type:"image",asset:a,caption:""}:{type:"file",asset:a,name:f.name,size:f.size})}
+ if(!files.length&&url&&/^https?:/i.test(url))e.blocks.push(/\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(url)?{type:"image",url,caption:""}:{type:"link",url,label:""});
+ save();select(e.id,"ev");toast("Added to “"+(e.title||"event")+"”")});
+document.addEventListener("paste",async ev=>{if(!cur||RO||!sel||sel.kind!=="ev")return;if(ev.target.closest&&ev.target.closest("input,textarea"))return;const items=[...(ev.clipboardData||{}).files||[]];if(!items.length)return;ev.preventDefault();const e=node(sel.id);snap();for(const f of items){const a=await saveAsset(f);e.blocks.push(f.type.startsWith("image/")?{type:"image",asset:a,caption:""}:{type:"file",asset:a,name:f.name,size:f.size})}save();draw();inspect();toast("Pasted into the event")});
+
+/* ---------- inspector ---------- */
+const insp=$("insp");
+function avHTML(c,sz){const im=c.img&&AU[c.img];return`<span class="av" style="--c:${col(c.color)}${sz?`;width:${sz}px;height:${sz}px`:""}">${im?`<img src="${esc(im)}" alt="">`:esc((c.name||"?").trim()[0]||"?")}</span>`}
+function inspect(){inspect0();if(!insp.classList.contains("hide"))insp.insertAdjacentHTML("afterbegin",`<button class="icon" data-x="1" title="Close (Esc)" style="float:right;min-height:32px;width:32px;margin:0 0 6px 8px">✕</button>`)}
+insp.addEventListener("click",ev=>{if(ev.target.closest("[data-x]"))select(null)});
+function inspect0(){
+ if(!cur||!sel){insp.classList.add("hide");return}insp.classList.remove("hide");if(RO)return inspectRO();
+ if(sel.kind==="link"){const l=link(sel.id);if(!l){insp.classList.add("hide");return}const a=node(l.from),b=node(l.to);
+  insp.innerHTML=`<h2>Arrow</h2><p class="muted">${esc(a&&(a.title||trunc(a.text,30)))} → ${esc(b&&(b.title||trunc(b.text,30)))}</p><label class="f">Kind</label><select data-f="kind">${Object.entries(LK).map(([k,[n]])=>`<option value="${k}" ${l.kind===k?"selected":""}>${n}</option>`).join("")}</select><label class="f">Label (optional)</label><input data-f="label" value="${esc(l.label)}" placeholder="e.g. she never forgot this promise"><div class="dlg-acts" style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button data-act="swap">⇄ Reverse</button><button data-act="goA">Go to start</button><button data-act="goB">Go to end</button><button class="danger" data-act="delLink">Delete arrow</button></div>`;return}
+ const n=node(sel.id);if(!n){insp.classList.add("hide");return}
+ if(sel.kind==="note"){insp.innerHTML=`<h2>Sticky note</h2><textarea data-f="ntext" style="min-height:180px;font-family:var(--serif);font-size:16px">${esc(n.text)}</textarea><label class="f">Colour</label><div class="sw">${["#f6e3a8","#f4c7b8","#cfe3c1","#c8dcea","#e2cfe6","#f1d7a8"].map(c=>`<button style="--c:${c}" class="${n.color===c?"on":""}" data-act="ncolor" data-v="${c}" title="${c}"></button>`).join("")}</div><p class="muted" style="margin-top:14px">Drag the orange + handle onto an event to point at it.</p><button class="danger" data-act="delNode" style="margin-top:8px">Delete note</button>`;return}
+ const e=n;const links=cur.links.filter(l=>l.from===e.id||l.to===e.id);
+ insp.innerHTML=`<input class="ttl" data-f="title" value="${esc(e.title)}" placeholder="What happens?">
+ <div class="row"><div><label class="f">When (${esc(cur.unit||"Day")})</label><input data-f="time" type="number" step="any" value="${Math.round(e.x/PX*10)/10}"></div><div><label class="f">Importance</label><div class="seg">${[1,2,3].map(s=>`<button data-act="size" data-v="${s}" class="${(e.size||2)===s?"on":""}" title="${["Small","Normal","Major"][s-1]}">${["•","●","⬤"][s-1]}</button>`).join("")}</div></div></div>
+ <label class="f">Colour</label><div class="sw">${PAL.map(c=>`<button style="--c:${c}" class="${e.color===c?"on":""}" data-act="color" data-v="${c}" title="${c}"></button>`).join("")}<button data-act="hl" class="${e.hl?"on":""}" style="width:auto;border-radius:999px;padding:0 10px;background:${e.hl?"var(--acc)":"var(--card)"}" title="Highlight with a glow">★ Highlight</button></div>
+ <label class="f">Who is there</label><div class="chips">${cur.chars.map(c=>`<span class="chip ${(e.chars||[]).includes(c.id)?"on":""}" style="--c:${col(c.color)}" data-act="togChar" data-v="${esc(c.id)}">${avHTML(c)}${esc(c.name)}</span>`).join("")}<button data-act="newChar" style="min-height:30px;border-radius:999px">＋ New</button></div>
+ <div id="blocks">${(e.blocks||[]).map(blockHTML).join("")}</div>
+ <label class="f">Add a block</label><div class="addb">${Object.entries(BT).map(([k,[i,nm]])=>`<button data-act="addBlock" data-v="${k}">${i} ${nm}</button>`).join("")}</div>
+ <div class="dz" id="dz">Drop images or files here, or paste with Ctrl+V</div>
+ ${links.length?`<label class="f">Arrows</label><div class="lst">${links.map(l=>{const o=node(l.from===e.id?l.to:l.from);return`<div data-act="goLink" data-v="${esc(l.id)}"><span style="color:${(LK[l.kind]||LK.leads)[1]}">${l.from===e.id?"→":"←"} ${esc((LK[l.kind]||LK.leads)[0])}</span> · ${esc(o?(o.title||trunc(o.text,30)):"?")}${l.label?`<div class="muted">${esc(l.label)}</div>`:""}</div>`}).join("")}</div>`:""}
+ <p class="muted" style="margin-top:14px">Tip: drag the orange + on the circle to draw an arrow. Hold Shift while dragging to snap onto the main line.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button data-act="dup">Duplicate</button><button class="danger" data-act="delNode">Delete event</button></div>`;
+ const dz=$("dz");dz.ondragover=x=>{x.preventDefault();dz.classList.add("over")};dz.ondragleave=()=>dz.classList.remove("over");dz.ondrop=async x=>{x.preventDefault();x.stopPropagation();dz.classList.remove("over");snap();for(const f of x.dataTransfer.files){const a=await saveAsset(f);e.blocks.push(f.type.startsWith("image/")?{type:"image",asset:a,caption:""}:{type:"file",asset:a,name:f.name,size:f.size})}save();draw();inspect()};
+}
+function inspectRO(){const n=node(sel.id),l=link(sel.id);
+ if(l){const a=node(l.from),b=node(l.to);const [nm,c]=LK[l.kind]||LK.leads;insp.innerHTML=`<h2 style="color:${c}">${esc(nm)}</h2><p>${esc(a&&(a.title||trunc(a.text,40)))} → ${esc(b&&(b.title||trunc(b.text,40)))}</p>${l.label?`<p class="muted">${esc(l.label)}</p>`:""}<div style="display:flex;gap:8px;flex-wrap:wrap"><button data-ro="${esc(l.from)}">Go to start</button><button data-ro="${esc(l.to)}">Go to end</button></div>`;return}
+ if(!n){insp.classList.add("hide");return}
+ if(n.text!==undefined){insp.innerHTML=`<h2>Note</h2><p style="white-space:pre-wrap;font-family:var(--serif)">${esc(n.text)}</p>`;return}
+ const cs=(n.chars||[]).map(chr).filter(Boolean);const links=cur.links.filter(x=>x.from===n.id||x.to===n.id);
+ const bl=(n.blocks||[]).map(b=>{const [ic,nm]=BT[b.type]||["",""];let h="";
+  if(b.type==="text"||b.type==="secret")h=b.text?`<p style="white-space:pre-wrap;margin:0">${esc(b.text)}</p>`:"";
+  else if(b.type==="place")h=b.text?`<p style="margin:0">📍 ${esc(b.text)}</p>`:"";
+  else if(b.type==="dialogue"){const w=chr(b.who);h=b.line?`<p style="margin:0"><b>${esc(w?w.name:(b.whoName||"Someone"))}</b><br><i style="font-family:var(--serif);font-size:16px">“${esc(b.line)}”</i></p>`:""}
+  else if(b.type==="image"){const src=b.asset?AU[b.asset]:safeUrl(b.url);h=src?`<img src="${esc(src)}" alt="">${b.caption?`<div class="muted">${esc(b.caption)}</div>`:""}`:""}
+  else if(b.type==="link"){const u=safeUrl(b.url);h=u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(b.label||u)} ↗</a>`:""}
+  else if(b.type==="file"){const u=b.asset&&AU[b.asset];h=u?`<a class="btn" href="${esc(u)}" download="${esc(b.name)}">📎 ${esc(b.name)}</a>`:(b.name?`<p class="muted">📎 ${esc(b.name)} (not included)</p>`:"")}
+  return h?`<div class="blk"><div class="bh"><span>${ic} ${nm}</span></div>${h}</div>`:""}).join("");
+ insp.innerHTML=`<p class="muted" style="margin:0">${esc(timeLbl(n.x))}${n.hl?" · ★":""}</p><h2 style="font-size:24px">${esc(n.title||"Untitled")}</h2>${cs.length?`<div class="chips" style="margin:8px 0">${cs.map(c=>`<span class="chip on" style="--c:${col(c.color)}">${avHTML(c)}${esc(c.name)}</span>`).join("")}</div>`:""}${bl||`<p class="muted">No details yet.</p>`}${links.length?`<label class="f">Connected moments</label><div class="lst">${links.map(x=>{const o=node(x.from===n.id?x.to:x.from);return o?`<div data-ro="${esc(o.id)}"><span style="color:${(LK[x.kind]||LK.leads)[1]}">${x.from===n.id?"→":"←"} ${esc((LK[x.kind]||LK.leads)[0])}</span> · ${esc(o.title||trunc(o.text,30))}${x.label?`<div class="muted">${esc(x.label)}</div>`:""}</div>`:""}).join("")}</div>`:""}`}
+insp.addEventListener("click",ev=>{const t=ev.target.closest("[data-ro]");if(!t)return;const n=node(t.dataset.ro);if(n){centerOn(n);select(n.id)}});
+
+/* ---------- share ---------- */
+function shrinkData(blob){return new Promise(res=>{const u=URL.createObjectURL(blob);const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",.85))};im.onerror=()=>{URL.revokeObjectURL(u);blobToData(blob).then(res)};im.src=u})}
+async function buildShareHTML(opt){const s=JSON.parse(JSON.stringify(cur));delete s.share;s.view={x:120,y:300,k:1};
+ if(opt.hideSecrets)s.events.forEach(e=>e.blocks=(e.blocks||[]).filter(b=>b.type!=="secret"));
+ if(opt.hideNotes){const ids=new Set(s.notes.map(n=>n.id));s.notes=[];s.links=s.links.filter(l=>!ids.has(l.from)&&!ids.has(l.to))}
+ const assets={};for(const id of assetIds(s)){const a=await idb.get("assets",id);if(!a)continue;if((a.type||"").startsWith("image/")&&!/svg|gif/.test(a.type)&&a.size>500000)assets[id]=await shrinkData(a.blob);else if(a.size<=8e6)assets[id]=await blobToData(a.blob)}
+ s.events.forEach(e=>(e.blocks||[]).forEach(b=>{if(b.asset&&!assets[b.asset])delete b.asset}));
+ const data=JSON.stringify({story:s,assets}).replace(/</g,"\\u003c");
+ const theme=document.documentElement.dataset.theme;
+ return `<!DOCTYPE html><html lang="en" data-theme="${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(s.title)} · Story Loom</title><meta property="og:title" content="${esc(s.title)}"><meta property="og:description" content="${esc(trunc(s.blurb||"A story timeline made with Story Loom",160))}"><style>${SRC.css}</style></head><body>${SRC.body}<script>window.SL_SHARED=${data};<\/script><script>${SRC.js}<\/script></body></html>`}
+const GH={tok:()=>{try{return localStorage.getItem("sl-gh")||""}catch(e){return""}},repo:()=>{try{return localStorage.getItem("sl-gh-repo")||"storyloom-share"}catch(e){return"storyloom-share"}}};
+async function gh(path,opt={}){const r=await fetch("https://api.github.com"+path,{...opt,headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+GH.tok(),"X-GitHub-Api-Version":"2022-11-28",...(opt.body?{"Content-Type":"application/json"}:{})}});if(r.status===404)return null;const j=r.status===204?{}:await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||("GitHub said "+r.status));return j}
+function b64(str){return new Promise(res=>{const f=new FileReader();f.onload=()=>res(String(f.result).split(",")[1]);f.readAsDataURL(new Blob([str],{type:"text/html"}))})}
+const shareSlug=()=>safeName(cur.title).toLowerCase()+"-"+cur.id.slice(-5).toLowerCase();
+function shareOpts(){return{hideSecrets:!!(dlg.querySelector("[data-so=secrets]")||{}).checked,hideNotes:!!(dlg.querySelector("[data-so=notes]")||{}).checked}}
+function setShareMsg(m,err){const e=dlg.querySelector("#shMsg");if(e){e.textContent=m;e.style.color=err?"var(--acc2)":"var(--mute)"}}
+async function publishGH(){const tok=(dlg.querySelector("[data-sh=tok]").value||"").trim(),repo=(dlg.querySelector("[data-sh=repo]").value||"storyloom-share").trim().replace(/[^\w.-]/g,"-");if(!tok){setShareMsg("Paste a GitHub token first.",1);return}
+ try{localStorage.setItem("sl-gh",tok);localStorage.setItem("sl-gh-repo",repo)}catch(e){}
+ const btn=dlg.querySelector("[data-sact=publish]");btn.disabled=true;
+ try{setShareMsg("Checking your GitHub account…");const me=await gh("/user");const u=me.login;
+  let rp=await gh(`/repos/${u}/${repo}`);if(!rp){setShareMsg("Creating the "+repo+" repository…");rp=await gh("/user/repos",{method:"POST",body:JSON.stringify({name:repo,description:"Story timelines shared from Story Loom",auto_init:true,has_issues:false,has_wiki:false})});await new Promise(r=>setTimeout(r,2500))}
+  if(rp.private)throw new Error("That repository is private. GitHub Pages needs a public one, so pick another name.");
+  setShareMsg("Packing your timeline and images…");const html=await buildShareHTML(shareOpts());const path=`${shareSlug()}/index.html`;
+  const ex=await gh(`/repos/${u}/${repo}/contents/${path}`);setShareMsg(`Uploading (${Math.round(html.length/1024)} KB)…`);
+  await gh(`/repos/${u}/${repo}/contents/${path}`,{method:"PUT",body:JSON.stringify({message:"Share "+cur.title,content:await b64(html),branch:rp.default_branch||"main",...(ex&&ex.sha?{sha:ex.sha}:{})})});
+  let pg=await gh(`/repos/${u}/${repo}/pages`);if(!pg){setShareMsg("Turning on GitHub Pages…");try{pg=await gh(`/repos/${u}/${repo}/pages`,{method:"POST",body:JSON.stringify({source:{branch:rp.default_branch||"main",path:"/"}})})}catch(e){if(!/already/i.test(e.message))throw e}}
+  const base=(pg&&pg.html_url)||`https://${u.toLowerCase()}.github.io/${repo}/`;const url=base.replace(/\/?$/,"/")+shareSlug()+"/";
+  snapless(()=>{cur.share={url,repo,user:u,at:Date.now()}});openShare();setShareMsg(ex?"Updated. Viewers see the new version in about a minute.":"Published. The link starts working in about a minute.")}
+ catch(e){setShareMsg("Could not publish: "+e.message,1)}finally{btn.disabled=false}}
+function snapless(fn){fn();cur.updated=Date.now();idb.put("stories",cur).catch(()=>{})}
+async function unpublishGH(){const sh=cur.share;if(!sh)return;try{const path=`${shareSlug()}/index.html`;const ex=await gh(`/repos/${sh.user}/${sh.repo}/contents/${path}`);if(ex&&ex.sha)await gh(`/repos/${sh.user}/${sh.repo}/contents/${path}`,{method:"DELETE",body:JSON.stringify({message:"Stop sharing "+cur.title,sha:ex.sha})});snapless(()=>{delete cur.share});openShare();setShareMsg("The link is turned off. It can take a minute to disappear.")}catch(e){setShareMsg("Could not turn it off: "+e.message,1)}}
+function openShare(){const sh=cur.share;openDlg(`<h2>Share this timeline</h2><p class="muted">People with the link can explore the timeline, zoom, open events and follow characters. They can't change anything. Shared copies are public, and they stay as they are until you press Update.</p>
+ <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" data-so="secrets" checked style="width:auto"> Hide 🔒 Secret blocks</label><label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" data-so="notes" checked style="width:auto"> Hide my sticky notes</label>
+ ${sh?`<div class="blk" style="margin-top:14px"><div class="bh"><span>Your link</span></div><a href="${esc(safeUrl(sh.url))}" target="_blank" rel="noopener" style="color:var(--acc);word-break:break-all;font-weight:700">${esc(sh.url)}</a><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button data-sact="copy">Copy link</button><button class="danger" data-sact="unpublish">Stop sharing</button></div><div class="muted" style="margin-top:6px">Last published ${new Date(sh.at).toLocaleString()}</div></div>`:""}
+ <h3 style="margin:16px 0 4px;font-size:18px">Free link with GitHub Pages</h3><p class="muted">One-time setup: <a href="https://github.com/settings/tokens/new?scopes=public_repo&description=Story%20Loom%20sharing" target="_blank" rel="noopener" style="color:var(--acc)">create a GitHub token</a> with the <b>public_repo</b> box ticked, then paste it here. It is kept only on this computer.</p>
+ <label class="f">GitHub token</label><input type="password" data-sh="tok" value="${esc(GH.tok())}" placeholder="ghp_…" autocomplete="off"><label class="f">Repository for shared stories</label><input data-sh="repo" value="${esc(GH.repo())}">
+ <div class="acts" style="justify-content:flex-start"><button class="pri" data-sact="publish">${sh?"⟳ Update link":"🔗 Publish link"}</button></div><p id="shMsg" class="muted" aria-live="polite"></p>
+ <h3 style="margin:16px 0 4px;font-size:18px">Or send it as a file</h3><p class="muted">One .html file with everything inside. It opens in any browser, on phones too, and you can upload it to any website host.</p><div class="acts" style="justify-content:flex-start"><button data-sact="dlhtml">⬇ Download web page</button></div>
+ <div class="acts"><button data-sact="close">Close</button></div>`)}
+async function downloadShare(){setShareMsg("Packing…");const html=await buildShareHTML(shareOpts());const u=URL.createObjectURL(new Blob([html],{type:"text/html"}));const a=document.createElement("a");a.href=u;a.download=safeName(cur.title)+".html";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);setShareMsg("Downloaded "+a.download)}
+
+function blockHTML(b,i){const [ic,nm]=BT[b.type]||["?","Block"];let body="";
+ if(b.type==="text")body=`<textarea data-b="text" placeholder="What happened…">${esc(b.text)}</textarea>`;
+ else if(b.type==="dialogue")body=`<select data-b="who"><option value="">Who says it…</option>${cur.chars.map(c=>`<option value="${esc(c.id)}" ${b.who===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}<option value="_other" ${b.who==="_other"?"selected":""}>Someone else</option></select>${b.who==="_other"?`<input data-b="whoName" value="${esc(b.whoName)}" placeholder="Name">`:""}<textarea data-b="line" placeholder="“The exact words…”" style="font-family:var(--serif);font-style:italic">${esc(b.line)}</textarea><label style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:13px"><input type="checkbox" data-b="remember" ${b.remember?"checked":""} style="width:auto"> Remember this line (shows in Memory lane)</label>`;
+ else if(b.type==="image"){const src=b.asset?AU[b.asset]:safeUrl(b.url);body=`${src?`<img src="${esc(src)}" alt="">`:""}<button data-act="pickImg" data-i="${i}">⬆ Upload image</button><input data-b="url" value="${esc(b.url)}" placeholder="…or paste an image link"><input data-b="caption" value="${esc(b.caption)}" placeholder="Caption">`}
+ else if(b.type==="link"){const u=safeUrl(b.url);body=`<input data-b="url" value="${esc(b.url)}" placeholder="https://…"><input data-b="label" value="${esc(b.label)}" placeholder="Label (e.g. episode VOD at 12:30)">${u?`<a class="btn" style="margin-top:6px" href="${esc(u)}" target="_blank" rel="noopener">Open link ↗</a>`:""}`}
+ else if(b.type==="file"){const u=b.asset&&AU[b.asset];body=`${b.asset?`<div>📎 ${esc(b.name)} <span class="muted">${Math.round((b.size||0)/1024)} KB</span></div>${u?`<a class="btn" style="margin-top:6px" href="${esc(u)}" download="${esc(b.name)}" target="_blank">Open file</a>`:""}`:""}<button data-act="pickFile" data-i="${i}" style="margin-top:6px">⬆ Attach file</button>`}
+ else if(b.type==="place")body=`<input data-b="text" value="${esc(b.text)}" placeholder="Where (e.g. Blossom Peak, x 120 z -340)">`;
+ else if(b.type==="secret")body=`<textarea data-b="text" placeholder="What only some characters know…">${esc(b.text)}</textarea>`;
+ return`<div class="blk" data-i="${i}"><div class="bh"><span>${ic} ${nm}</span><span><button data-act="bUp" data-i="${i}" title="Move up">↑</button> <button data-act="bDown" data-i="${i}" title="Move down">↓</button> <button data-act="bDel" data-i="${i}" title="Remove">✕</button></span></div>${body}</div>`}
+insp.addEventListener("focusin",ev=>{if(ev.target.matches("input,textarea,select"))snap()});
+insp.addEventListener("input",ev=>{const t=ev.target;if(!cur||!sel)return;const n=node(sel.id),l=link(sel.id);const f=t.dataset.f,bk=t.dataset.b;
+ if(f==="title"){n.title=t.value}else if(f==="time"){const v=parseFloat(t.value);if(!isNaN(v))n.x=v*PX}else if(f==="ntext"){n.text=t.value}else if(f==="label"){l.label=t.value}else if(f==="kind"){l.kind=t.value}
+ else if(bk){const i=+t.closest(".blk").dataset.i;const b=n.blocks[i];b[bk]=t.type==="checkbox"?t.checked:t.value;if(bk==="who"){save();queue();inspect();return}}
+ save();queue()});
+insp.addEventListener("change",ev=>{const t=ev.target;if(t.dataset.b==="url"||t.dataset.f==="kind")inspect()});
+insp.addEventListener("click",async ev=>{const t=ev.target.closest("[data-act]");if(!t||!cur||!sel)return;const a=t.dataset.act,v=t.dataset.v,n=node(sel.id),l=link(sel.id);
+ const mut=fn=>{snap();fn();save();queue();inspect()};
+ if(a==="size")mut(()=>n.size=+v);else if(a==="color")mut(()=>n.color=v);else if(a==="ncolor")mut(()=>n.color=v);else if(a==="hl")mut(()=>n.hl=!n.hl);
+ else if(a==="togChar")mut(()=>{n.chars=n.chars||[];const i=n.chars.indexOf(v);i<0?n.chars.push(v):n.chars.splice(i,1)});
+ else if(a==="newChar")openCast(true);
+ else if(a==="addBlock")mut(()=>n.blocks.push({type:v}));
+ else if(a==="bDel")mut(()=>n.blocks.splice(+t.dataset.i,1));
+ else if(a==="bUp"||a==="bDown"){const i=+t.dataset.i,j=a==="bUp"?i-1:i+1;if(j<0||j>=n.blocks.length)return;mut(()=>{[n.blocks[i],n.blocks[j]]=[n.blocks[j],n.blocks[i]]})}
+ else if(a==="pickImg"||a==="pickFile"){const i=+t.dataset.i;const f=await pickFile(a==="pickImg"?"image/*":"");if(!f)return;const id=await saveAsset(f);mut(()=>{const b=n.blocks[i];b.asset=id;if(a==="pickFile"){b.name=f.name;b.size=f.size}})}
+ else if(a==="delNode")mut(()=>{cur.events=cur.events.filter(x=>x.id!==n.id);cur.notes=cur.notes.filter(x=>x.id!==n.id);cur.links=cur.links.filter(x=>x.from!==n.id&&x.to!==n.id);sel=null});
+ else if(a==="dup")mut(()=>{const c=JSON.parse(JSON.stringify(n));c.id=uid("e");c.y+=60;cur.events.push(c);sel={id:c.id,kind:"ev"}});
+ else if(a==="delLink")mut(()=>{cur.links=cur.links.filter(x=>x.id!==l.id);sel=null});
+ else if(a==="swap")mut(()=>{[l.from,l.to]=[l.to,l.from]});
+ else if(a==="goA"||a==="goB"){const id=a==="goA"?l.from:l.to;centerOn(node(id));select(id)}
+ else if(a==="goLink"){const L=link(v);const o=L.from===n.id?L.to:L.from;centerOn(node(o));select(o)}});
+function pickFile(accept){return new Promise(res=>{const p=$("filePick");p.value="";p.accept=accept||"";p.onchange=()=>res(p.files[0]||null);p.click()})}
+
+/* ---------- dialogs ---------- */
+const ov=$("ov"),dlg=$("dlg");
+function openDlg(html){dlg.innerHTML=html;ov.classList.add("show");const f=dlg.querySelector("input,textarea,button");f&&f.focus()}
+function closeDlg(){ov.classList.remove("show")}
+ov.addEventListener("pointerdown",e=>{if(e.target===ov)closeDlg()});
+function openCast(addNew){if(addNew){snap();cur.chars.push({id:uid("c"),name:"New character",color:PAL[cur.chars.length%PAL.length],note:"",kind:"Character"});save()}
+ openDlg(`<h2>Cast</h2><p class="muted">Characters, factions and kingdoms. Each gets its own lane at the bottom so their timelines never overlap.</p><div id="castList">${cur.chars.map(c=>`<div class="castrow" data-c="${esc(c.id)}"><span title="Set picture" data-cact="img">${avHTML(c,40)}</span><div><input data-cf="name" value="${esc(c.name)}"><input data-cf="note" value="${esc(c.note)}" placeholder="Specialty, role, secret…" style="margin-top:4px;font-size:13px"></div><input type="color" data-cf="color" value="${col(c.color)}"><div style="display:flex;flex-direction:column;gap:4px"><button data-cact="lane" title="Show or hide lane">${c.hideLane?"Lane off":"Lane on"}</button><button data-cact="focus">${focusChar===c.id?"Unfollow":"Follow"}</button><button class="danger" data-cact="del">Remove</button></div></div>`).join("")||`<p class="muted">No one yet.</p>`}</div><div class="acts"><button data-cact="add">＋ Add character or faction</button><button class="pri" data-cact="close">Done</button></div>`);
+ if(addNew){const ins=dlg.querySelectorAll("[data-cf=name]");const last=ins[ins.length-1];last&&(last.focus(),last.select())}}
+dlg.addEventListener("input",ev=>{const t=ev.target,r=t.closest("[data-c]");if(!r||!t.dataset.cf)return;const c=chr(r.dataset.c);c[t.dataset.cf]=t.value;save();queue()});
+dlg.addEventListener("focusin",ev=>{if(ev.target.dataset&&ev.target.dataset.cf)snap()});
+dlg.addEventListener("click",async ev=>{const t=ev.target.closest("[data-cact],[data-sact],[data-hact]");if(!t)return;
+ if(t.dataset.cact){const a=t.dataset.cact,r=t.closest("[data-c]"),c=r&&chr(r.dataset.c);
+  if(a==="close"){closeDlg();inspect();queue()}else if(a==="add"){openCast(true)}
+  else if(a==="lane"){snap();c.hideLane=!c.hideLane;save();openCast();queue()}
+  else if(a==="focus"){focusChar=focusChar===c.id?null:c.id;openCast();queue()}
+  else if(a==="del"){if(t.dataset.sure){snap();cur.chars=cur.chars.filter(x=>x.id!==c.id);cur.events.forEach(e=>e.chars=(e.chars||[]).filter(x=>x!==c.id));if(focusChar===c.id)focusChar=null;save();openCast();queue()}else{t.dataset.sure=1;t.textContent="Sure?"}}
+  else if(a==="img"){const f=await pickFile("image/*");if(!f)return;const id=await saveAsset(f);snap();c.img=id;save();openCast();queue()}}
+ if(t.dataset.sact)settingsAct(t);
+ if(t.dataset.hact)homeAct(t)});
+
+/* memory lane */
+function openMem(){const rows=[];for(const e of cur.events)(e.blocks||[]).forEach(b=>{if(b.type==="dialogue"&&b.remember&&b.line){const w=chr(b.who);rows.push({x:e.x,e,html:`<b>${esc(w?w.name:(b.whoName||"Someone"))}</b>: <i style="font-family:var(--serif)">“${esc(b.line)}”</i>`})}});
+ const cbs=cur.links.filter(l=>l.kind==="callback"||l.kind==="foreshadow").map(l=>{const a=node(l.from),b=node(l.to);return a&&b?{a,b,l}:null}).filter(Boolean);
+ rows.sort((p,q)=>p.x-q.x);
+ openDlg(`<h2>Memory lane</h2><p class="muted">Lines worth remembering, and the moments they come back. Tick “Remember this line” on any dialogue block, or draw a Callback arrow.</p>
+ <h3 style="margin:14px 0 4px;font-size:18px">Remembered lines</h3><div class="lst">${rows.map(r=>`<div data-hact="go" data-v="${esc(r.e.id)}"><span class="muted">${esc(timeLbl(r.x))} · ${esc(r.e.title)}</span><br>${r.html}</div>`).join("")||`<p class="muted">None yet.</p>`}</div>
+ <h3 style="margin:16px 0 4px;font-size:18px">Callbacks and foreshadowing</h3><div class="lst">${cbs.map(({a,b,l})=>`<div data-hact="go" data-v="${esc(b.id)}"><span style="color:${LK[l.kind][1]}">${esc(LK[l.kind][0])}</span> · ${esc(a.title||trunc(a.text,30))} → ${esc(b.title||trunc(b.text,30))}<br><span class="muted">${esc(l.label||"")}${a.x!==undefined&&b.x!==undefined?` · ${fmtT(Math.abs(b.x-a.x)/PX)} ${esc((cur.unit||"Day").toLowerCase())}s apart`:""}</span></div>`).join("")||`<p class="muted">None yet.</p>`}</div><div class="acts"><button class="pri" data-hact="close">Close</button></div>`)}
+
+/* settings */
+function openSettings(){openDlg(`<h2>Story settings</h2><label class="f">Title</label><input data-sf="title" value="${esc(cur.title)}"><label class="f">Blurb</label><textarea data-sf="blurb">${esc(cur.blurb)}</textarea><label class="f">Time unit (shown on the ruler)</label><input data-sf="unit" value="${esc(cur.unit||"Day")}" placeholder="Day, Year, Episode, Session…"><label class="f">Book colour</label><input type="color" data-sf="color" value="${col(cur.color)}" style="height:40px;padding:2px;width:80px">
+ <h3 style="margin:18px 0 6px;font-size:18px">Eras and seasons</h3><p class="muted">Shaded bands on the timeline, like Season 1 or The Great War.</p><div id="eras">${(cur.eras||[]).map((e,i)=>`<div class="castrow" style="grid-template-columns:1fr 80px 80px 44px auto" data-e="${i}"><input data-ef="name" value="${esc(e.name)}"><input data-ef="start" type="number" step="any" value="${e.start}" title="Start"><input data-ef="end" type="number" step="any" value="${e.end}" title="End"><input type="color" data-ef="color" value="${col(e.color)}"><button class="danger" data-sact="delEra" data-v="${i}">✕</button></div>`).join("")}</div><button data-sact="addEra" style="margin-top:8px">＋ Add era</button>
+ <h3 style="margin:18px 0 6px;font-size:18px">Keep it safe</h3><p class="muted">Your stories live in this browser. Export a copy now and then, or pick a backup folder and Story Loom will write a copy there every time you save (Chrome, Edge, Brave).</p><div class="acts" style="justify-content:flex-start"><button data-sact="export">⬇ Export this story</button><button data-sact="folder">📁 ${folder.h?"Change":"Choose"} backup folder</button><button class="danger" data-sact="delStory">Delete story</button></div>
+ <div class="acts"><button class="pri" data-sact="close">Done</button></div>`)}
+dlg.addEventListener("input",ev=>{const t=ev.target;if(t.dataset.sf){cur[t.dataset.sf]=t.value;$("sTitle").textContent=cur.title;save();queue()}
+ if(t.dataset.ef){const i=+t.closest("[data-e]").dataset.e;const e=cur.eras[i];e[t.dataset.ef]=t.dataset.ef==="start"||t.dataset.ef==="end"?parseFloat(t.value)||0:t.value;save();queue()}});
+async function settingsAct(t){const a=t.dataset.sact;
+ if(a==="close")closeDlg();
+ else if(a==="addEra"){snap();cur.eras=cur.eras||[];const last=cur.eras[cur.eras.length-1];const s=last?last.end:Math.floor(S2W(0,0)[0]/PX);cur.eras.push({name:"New era",start:s,end:s+10,color:PAL[cur.eras.length%PAL.length]});save();openSettings();queue()}
+ else if(a==="delEra"){snap();cur.eras.splice(+t.dataset.v,1);save();openSettings();queue()}
+ else if(a==="publish")publishGH();
+ else if(a==="unpublish"){if(t.dataset.sure)unpublishGH();else{t.dataset.sure=1;t.textContent="Tap again to stop sharing"}}
+ else if(a==="copy"){try{await navigator.clipboard.writeText(cur.share.url);toast("Link copied")}catch(e){toast(cur.share.url)}}
+ else if(a==="dlhtml")downloadShare();
+ else if(a==="export")exportStories([cur],safeName(cur.title)+".storyloom.json");
+ else if(a==="folder"){await chooseFolder();openSettings()}
+ else if(a==="delStory"){if(t.dataset.sure){await idb.del("stories",cur.id);stories=stories.filter(s=>s.id!==cur.id);cur=null;closeDlg();showHome()}else{t.dataset.sure=1;t.textContent="Tap again: this deletes it from this browser"}}}
+const safeName=s=>String(s||"story").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-").slice(0,60)||"story";
+
+/* ---------- export / import / backup folder ---------- */
+function blobToData(b){return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}
+function assetIds(s){const ids=new Set();s.chars.forEach(c=>c.img&&ids.add(c.img));s.events.forEach(e=>(e.blocks||[]).forEach(b=>b.asset&&ids.add(b.asset)));return[...ids]}
+async function packStories(list){const assets={};for(const s of list)for(const id of assetIds(s)){if(assets[id])continue;const a=await idb.get("assets",id);if(a)assets[id]={type:a.type,name:a.name,size:a.size,data:await blobToData(a.blob)}}return JSON.stringify({format:"storyloom",version:1,exported:new Date().toISOString(),stories:list,assets})}
+async function exportStories(list,name){const js=await packStories(list);const u=URL.createObjectURL(new Blob([js],{type:"application/json"}));const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Exported "+name)}
+async function importFile(f){try{const d=JSON.parse(await f.text());if(d.format!=="storyloom")throw new Error("Not a Story Loom file");for(const [id,a] of Object.entries(d.assets||{})){const b=await (await fetch(a.data)).blob();await idb.put("assets",{id,blob:b,type:a.type,name:a.name,size:a.size})}
+ for(const s of d.stories||[]){if(stories.some(x=>x.id===s.id)){s.id=uid("s");s.title+=" (imported)"}norm(s);await idb.put("stories",s);stories.push(s)}toast("Imported "+(d.stories||[]).length+" story");showHome()}catch(e){toast("Could not import: "+e.message)}}
+const folder={h:null,ok:false};
+async function chooseFolder(){if(!window.showDirectoryPicker){toast("This browser can't write to folders. Use Export instead.");return}try{folder.h=await showDirectoryPicker({mode:"readwrite"});folder.ok=true;await idb.put("meta",{k:"folder",h:folder.h});toast("Backups will be written to “"+folder.h.name+"”");folderSave(true)}catch(e){}}
+let fsT=null;function folderSave(now){if(!folder.h||!cur)return;clearTimeout(fsT);fsT=setTimeout(async()=>{try{if(!folder.ok){const p=await folder.h.queryPermission({mode:"readwrite"});if(p!=="granted")return;folder.ok=true}const fh=await folder.h.getFileHandle(safeName(cur.title)+"-"+cur.id.slice(-5)+".storyloom.json",{create:true});const w=await fh.createWritable();await w.write(await packStories([cur]));await w.close()}catch(e){}},now?10:3000)}
+async function reconnectFolder(){if(!folder.h)return;try{const p=await folder.h.requestPermission({mode:"readwrite"});folder.ok=p==="granted";if(folder.ok){toast("Backup folder reconnected");folderSave(true)}}catch(e){}}
+
+/* ---------- home / bookshelf ---------- */
+function showHome(){cur=null;sel=null;insp.classList.add("hide");const h=$("home");h.classList.remove("hide");
+ const list=[...stories].sort((a,b)=>b.updated-a.updated);
+ h.innerHTML=`<div class="top"><div><h1>Story <span>Loom</span></h1><p class="lead">A quiet desk for long stories. Every tale gets its own endless timeline, its cast, and a memory for the small lines that matter later.</p></div><span style="flex:1"></span><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-hact="import">⬆ Import</button><button data-hact="backup">⬇ Back up everything</button>${folder.h&&!folder.ok?`<button data-hact="reconnect">📁 Reconnect backup folder</button>`:""}<button class="icon" data-hact="theme" title="Theme">${document.documentElement.dataset.theme==="lamp"?"🌙":"☀️"}</button></div></div>
+ <div class="shelf"><div class="book new" data-hact="new" tabindex="0">＋ Start a new story</div>${list.map(s=>`<div class="book" style="--c:${col(s.color)}" data-hact="open" data-v="${esc(s.id)}" tabindex="0"><h3>${esc(s.title)}</h3><div class="muted">${esc(trunc(s.blurb,120))}</div><div class="meta">${s.events.length} events · ${s.chars.length} cast · ${new Date(s.updated).toLocaleDateString()}</div></div>`).join("")}</div>`;
+}
+$("home").addEventListener("click",ev=>{const t=ev.target.closest("[data-hact]");if(t)homeAct(t)});
+$("home").addEventListener("keydown",ev=>{if(ev.key==="Enter"){const t=ev.target.closest("[data-hact]");if(t)homeAct(t)}});
+async function homeAct(t){const a=t.dataset.hact;
+ if(a==="new"){const s=norm({id:uid("s"),title:"Untitled story",blurb:"",color:PAL[stories.length%PAL.length]});stories.push(s);await idb.put("stories",s);openStory(s.id);setTimeout(openSettings,60)}
+ else if(a==="open")openStory(t.dataset.v);
+ else if(a==="import"){const f=await pickFile(".json,application/json");if(f)importFile(f)}
+ else if(a==="backup")exportStories(stories,"storyloom-backup-"+new Date().toISOString().slice(0,10)+".json");
+ else if(a==="reconnect")reconnectFolder().then(showHome);
+ else if(a==="theme"){toggleTheme();showHome()}
+ else if(a==="go"){closeDlg();const n=node(t.dataset.v);if(n){centerOn(n,Math.max(V().k,1.3));select(n.id)}}
+ else if(a==="close")closeDlg()}
+function norm(s){s.chars=s.chars||[];s.events=s.events||[];s.links=s.links||[];s.notes=s.notes||[];s.eras=s.eras||[];s.unit=s.unit||"Day";s.view=s.view||{x:120,y:300,k:1};s.created=s.created||Date.now();s.updated=s.updated||Date.now();s.color=s.color||PAL[0];return s}
+async function openStory(id){cur=stories.find(s=>s.id===id);if(!cur)return;norm(cur);undoS=[];redoS=[];sel=null;focusChar=null;setTool("select");
+ await Promise.all(assetIds(cur).map(loadAsset));$("home").classList.add("hide");$("sTitle").textContent=cur.title;
+ if(!cur.view.k||cur.view.k<=0)cur.view.k=1;if(!cur.view.init){cur.view.init=1;requestAnimationFrame(fit)}draw();inspect()}
+
+/* ---------- header buttons and keys ---------- */
+$("bShare").onclick=()=>openShare();$("bHome").onclick=()=>{save();showHome()};$("sTitle").onclick=openSettings;$("bSet").onclick=openSettings;$("bCast").onclick=()=>openCast(false);$("bMem").onclick=openMem;
+$("tEv").onclick=()=>{const w=stage.clientWidth,h=stage.clientHeight-laneH();const [wx,wy]=S2W(w/2,h/2);snap();const e=mkEvent(wx,wy+((cur.events.length%5)-2)*24);cur.events.push(e);save();select(e.id,"ev");setTimeout(()=>{const t=insp.querySelector(".ttl");t&&(t.focus(),t.select())},30)};
+$("tNote").onclick=()=>{const [wx,wy]=S2W(stage.clientWidth/2+40,stage.clientHeight/3);snap();const n={id:uid("n"),x:wx,y:wy,text:"",color:"#f6e3a8"};cur.notes.push(n);save();select(n.id,"note");setTimeout(()=>{const t=insp.querySelector("textarea");t&&t.focus()},30)};
+$("tLink").onclick=()=>setTool(tool==="link"?"select":"link");
+$("bUndo").onclick=undo;$("bRedo").onclick=redo;
+$("zIn").onclick=()=>zoomAt(1.35,stage.clientWidth/2,(stage.clientHeight-laneH())/2);$("zOut").onclick=()=>zoomAt(1/1.35,stage.clientWidth/2,(stage.clientHeight-laneH())/2);$("zFit").onclick=fit;
+$("zLanes").onclick=()=>{showLanes=!showLanes;$("zLanes").classList.toggle("on",showLanes);queue()};$("zLanes").classList.add("on");
+function toggleTheme(){const r=document.documentElement;r.dataset.theme=r.dataset.theme==="lamp"?"morning":"lamp";try{localStorage.setItem("sl-theme",r.dataset.theme)}catch(e){}$("bTheme").textContent=r.dataset.theme==="lamp"?"🌙":"☀️";queue()}
+$("bTheme").onclick=toggleTheme;
+$("bHelp").onclick=()=>openDlg(`<h2>Shortcuts</h2><div class="keys"><kbd>Double-click</kbd><span>New event at that spot (near the line it snaps onto it)</span><kbd>Drag</kbd><span>Pan the canvas, or move an event or note</span><kbd>Scroll / pinch</kbd><span>Zoom in and out around the pointer</span><kbd>Shift + scroll</kbd><span>Slide along the timeline</span><kbd>Shift + drag</kbd><span>Snap an event onto the main line</span><kbd>Orange +</kbd><span>Drag from a selected event to draw an arrow (drop on empty space to create the next event)</span><kbd>N</kbd><span>New event</span><kbd>A</kbd><span>Arrow mode</span><kbd>F</kbd><span>Fit everything</span><kbd>L</kbd><span>Character lanes on or off</span><kbd>+ / −</kbd><span>Zoom</span><kbd>/</kbd><span>Search</span><kbd>Delete</kbd><span>Delete selected</span><kbd>Ctrl+Z</kbd><span>Undo (Ctrl+Shift+Z redo)</span><kbd>Ctrl+V</kbd><span>Paste an image into the selected event</span><kbd>Drop files</kbd><span>Onto an event to attach, onto empty space to make a new event</span></div><div class="acts"><button class="pri" data-hact="close">Close</button></div>`);
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){if(ov.classList.contains("show"))return closeDlg();$("results").classList.add("hide");if(tool!=="select")return setTool("select");return select(null)}
+ if(!cur||ov.classList.contains("show"))return;const typing=ev.target.closest&&ev.target.closest("input,textarea,select");
+ if(!RO&&(ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==="z"&&!typing){ev.preventDefault();ev.shiftKey?redo():undo();return}
+ if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==="y"&&!typing){ev.preventDefault();redo();return}
+ if(typing)return;const k=ev.key;if(RO&&/^(n|N|a|A|Delete|Backspace)$/.test(k))return;
+ if(k==="n"||k==="N")$("tEv").click();else if(k==="a"||k==="A")$("tLink").click();else if(k==="f"||k==="F")fit();else if(k==="l"||k==="L")$("zLanes").click();
+ else if(k==="+"||k==="=")$("zIn").click();else if(k==="-"||k==="_")$("zOut").click();else if(k==="/"){ev.preventDefault();$("search").focus()}
+ else if((k==="Delete"||k==="Backspace")&&sel){snap();if(sel.kind==="link")cur.links=cur.links.filter(x=>x.id!==sel.id);else{cur.events=cur.events.filter(x=>x.id!==sel.id);cur.notes=cur.notes.filter(x=>x.id!==sel.id);cur.links=cur.links.filter(x=>x.from!==sel.id&&x.to!==sel.id)}sel=null;save();queue();inspect()}
+ else if(k==="?")$("bHelp").click()});
+/* search */
+$("search").addEventListener("input",()=>{const q=$("search").value.trim().toLowerCase();const R=$("results");if(!q||!cur){R.classList.add("hide");return}
+ const hits=[];for(const e of cur.events){const txt=[e.title,...(e.blocks||[]).map(b=>[b.text,b.line,b.caption,b.label,b.url,b.name].join(" "))].join(" ").toLowerCase();if(txt.includes(q))hits.push({id:e.id,t:e.title||"Untitled",s:timeLbl(e.x)})}
+ for(const n of cur.notes)if((n.text||"").toLowerCase().includes(q))hits.push({id:n.id,t:trunc(n.text,40),s:"Note"});
+ for(const c of cur.chars)if((c.name||"").toLowerCase().includes(q))hits.push({id:c.id,t:c.name,s:"Cast · follow thread",c:1});
+ R.innerHTML=hits.slice(0,30).map(h=>`<div data-go="${esc(h.id)}" data-c="${h.c?1:""}">${esc(h.t)}<small>${esc(h.s)}</small></div>`).join("")||`<div><small>No matches</small></div>`;R.classList.remove("hide")});
+$("search").addEventListener("keydown",ev=>{if(ev.key==="Enter"){const f=$("results").querySelector("[data-go]");f&&f.click()}});
+$("results").addEventListener("click",ev=>{const t=ev.target.closest("[data-go]");if(!t)return;$("results").classList.add("hide");if(t.dataset.c){focusChar=t.dataset.go;queue();return}const n=node(t.dataset.go);centerOn(n,Math.max(V().k,1.4));select(n.id)});
+/* ambience */
+function setMotes(on){const m=$("motes");m.innerHTML=on?Array.from({length:18},()=>`<i style="left:${Math.random()*100}%;top:${20+Math.random()*75}%;--d:${9+Math.random()*12}s;--dl:${-Math.random()*20}s;--mx:${(Math.random()*120-60)|0}px;--my:${-(40+Math.random()*120)|0}px"></i>`).join(""):"";$("bMotes").classList.toggle("on",on);try{localStorage.setItem("sl-motes",on?"1":"0")}catch(e){}}
+$("bMotes").onclick=()=>setMotes(!$("motes").children.length);
+let hearth=null;$("bHearth").onclick=()=>{if(hearth){hearth.close();hearth=null;$("bHearth").classList.remove("on");return}
+ const ac=new (window.AudioContext||window.webkitAudioContext)();const len=ac.sampleRate*4,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);let last=0;for(let i=0;i<len;i++){const wn=Math.random()*2-1;last=(last+.02*wn)/1.02;d[i]=last*3.2;if(Math.random()<.00012){for(let j=0;j<240&&i+j<len;j++)d[i+j]+= (Math.random()*2-1)*Math.exp(-j/40)*.5}}
+ const src=ac.createBufferSource();src.buffer=buf;src.loop=true;const lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=900;const gn=ac.createGain();gn.gain.value=0;gn.gain.linearRampToValueAtTime(.35,ac.currentTime+2);src.connect(lp).connect(gn).connect(ac.destination);src.start();hearth=ac;$("bHearth").classList.add("on")};
+window.addEventListener("resize",queue);
+
+/* ---------- sample story ---------- */
+function sample(){const c=(id,name,color,note)=>({id,name,color,note});
+ const chars=[c("c_blossom","Blossom Peak Sect","#e08a7a","Fallen sword sect rebuilding its glory"),c("c_tyrant","Tyrant Alliance","#d9534f","Evil factions united by fear"),c("c_cult","Heavenly Demon Cult","#b48ead","Exiled, forbidden arts"),c("c_beggar","Beggars' Web","#c9a27e","Information network under every city"),c("c_mira","Mira","#9cb88a","Young swordswoman of Blossom Peak"),c("c_kade","Kade","#8fb3c9","Merchant's son, secretly a Beggars' Web runner")];
+ const E=(id,t,x,y,size,color,ch,blocks,hl)=>({id,title:t,x:x*PX,y,size,color,chars:ch,blocks,hl:!!hl});
+ const ev=[E("e1","Blossom Peak falls",1,0,3,"#e08a7a",["c_blossom","c_cult"],[{type:"text",text:"The cult's raid breaks the sect. Only children and one old master survive."},{type:"place",text:"Blossom Peak summit"}],true),
+  E("e2","Mira and Kade meet at the river",3,-120,2,"#9cb88a",["c_mira","c_kade"],[{type:"dialogue",who:"c_kade",line:"If you ever need a secret, ask for the man with the broken bell.",remember:true},{type:"text",text:"A small, funny moment. Nobody thinks it matters."}]),
+  E("e3","The Tyrant Alliance forms",4.5,90,3,"#d9534f",["c_tyrant","c_beggar"],[{type:"text",text:"Seven evil factions sign a pact under one smiling strategist."},{type:"secret",text:"The Beggars' Web has a spy in the room."}]),
+  E("e4","Trade pact with the Silver Coin League",6,-60,2,"#e9c46a",["c_blossom","c_mira"],[{type:"text",text:"Money arrives. The sect starts rebuilding its walls."}]),
+  E("e5","Kade disappears",7,150,1,"#8fb3c9",["c_kade","c_beggar"],[{type:"text",text:"He leaves a bell with a crack in it on Mira's doorstep."}]),
+  E("e6","Siege of Blossom Peak",11,0,3,"#e08a7a",["c_blossom","c_tyrant","c_mira"],[{type:"text",text:"The Alliance surrounds the mountain. Mira remembers the river."},{type:"dialogue",who:"c_mira",line:"I need the man with the broken bell.",remember:true}],true),
+  E("e7","The broken bell rings",11.6,-110,2,"#c9a27e",["c_mira","c_kade","c_beggar"],[{type:"text",text:"Kade answers. The Web opens a tunnel under the siege lines."}])];
+ const links=[{id:"l1",from:"e2",to:"e7",kind:"callback",label:"The river promise pays off years later"},{id:"l2",from:"e3",to:"e6",kind:"leads",label:""},{id:"l3",from:"e5",to:"e7",kind:"foreshadow",label:"the cracked bell"},{id:"l4",from:"e1",to:"e4",kind:"leads",label:""}];
+ return norm({id:"s_sample",title:"Kingdom SMP — Season 1 (sample)",blurb:"A sample story. Explore it, then make your own from the bookshelf.",color:"#e08a7a",unit:"Day",chars,events:ev,links,notes:[{id:"n1",x:8.5*PX,y:-230,text:"Idea: Kade's bell should show up once more in Season 2.",color:"#f6e3a8"}],eras:[{name:"Prologue",start:0,end:2.5,color:"#b48ead"},{name:"Season 1",start:2.5,end:13,color:"#f2a65a"}]})}
+
+/* ---------- boot ---------- */
+(async()=>{try{const t=localStorage.getItem("sl-theme");if(t)document.documentElement.dataset.theme=t;$("bTheme").textContent=document.documentElement.dataset.theme==="lamp"?"🌙":"☀️";if(localStorage.getItem("sl-motes")!=="0")setMotes(true)}catch(e){setMotes(true)}
+ if(RO){try{const d=window.SL_SHARED;Object.assign(AU,d.assets||{});const s=norm(d.story);s.view.init=0;stories=[s];["bHome","bSet","bCast","tEv","tNote","tLink","bUndo","bRedo"].forEach(i=>$(i).classList.add("hide"));$("bShare").classList.add("hide");$("sTitle").onclick=null;$("roBadge").classList.remove("hide");document.title=s.title+" · Story Loom";$("home").classList.add("hide");openStory(s.id)}catch(e){document.body.textContent="This shared timeline could not be opened."}return}
+ try{stories=(await idb.all("stories")).map(norm);if(!stories.length){const s=sample();await idb.put("stories",s);stories=[s]}const f=await idb.get("meta","folder");if(f&&f.h){folder.h=f.h;try{folder.ok=(await f.h.queryPermission({mode:"readwrite"}))==="granted"}catch(e){}}}
+ catch(e){stories=[sample()];toast("Storage is blocked in this browser, so changes won't be kept. Try Chrome or Firefox.")}
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ showHome()})();
+}
+</script></body></html>
